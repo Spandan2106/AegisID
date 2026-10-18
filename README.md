@@ -1,3 +1,4 @@
+[![Architecture diagram of spandan2106/aegisid](https://gitdiagram.com/spandan2106/aegisid/diagram.png)](https://gitdiagram.com/spandan2106/aegisid?utm_source=readme&utm_medium=picture)
 # 🛡️ AegisID
  
 > **Blockchain-Based Secure Platform for Identity, Access Control, and Digital Asset Management**
