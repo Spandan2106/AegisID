@@ -1,45 +1,86 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { api } from "../api/client";
-import { Users, Shield, Plus, Building2, CheckCircle2, XCircle, Clock, Eye, EyeOff } from "lucide-react";
+import { Users, Plus, Eye, EyeOff, Search, RefreshCw, CheckCircle2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useNotification } from "../context/NotificationContext";
+import {
+  PageHeader,
+  KpiCard,
+  SectionCard,
+  StatusIndicator,
+  PaginationControls,
+  TableSkeleton,
+  EmptyState,
+  ErrorState,
+  Modal,
+  CopyButton,
+} from "../components/ui/EnterpriseUI";
 
 export function AdminUsersPage() {
   const { user: currentUser } = useAuth();
+  const { showNotification } = useNotification();
   const [users, setUsers] = useState<any[]>([]);
   const [orgs, setOrgs] = useState<any[]>([]);
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"users" | "applications">("users");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const [showModal, setShowModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({ fullName: "", username: "", email: "", password: "", role: "USER", organizationId: 1 });
+  const [submitting, setSubmitting] = useState(false);
+  const [approvedNotice, setApprovedNotice] = useState<{
+    username: string;
+    password: string;
+  } | null>(null);
+  const [form, setForm] = useState({
+    fullName: "",
+    username: "",
+    email: "",
+    password: "",
+    role: "USER",
+    organizationId: 1,
+  });
+
+  const loadData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [usersRes, orgsRes, appsRes] = await Promise.all([
+        api.get("/users"),
+        api.get("/organizations"),
+        api.get("/applications"),
+      ]);
+      setUsers(Array.isArray(usersRes) ? usersRes : []);
+      setOrgs(Array.isArray(orgsRes) ? orgsRes : []);
+      setApplications(Array.isArray(appsRes) ? appsRes : []);
+      if (orgsRes && orgsRes.length > 0) {
+        setForm((f) => ({ ...f, organizationId: orgsRes[0].id }));
+      }
+    } catch (e: any) {
+      setError(e.message || "Unable to load user directory.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function load() {
-      try {
-        const [usersRes, orgsRes, appsRes] = await Promise.all([
-          api.get("/users"),
-          api.get("/organizations"),
-          api.get("/applications")
-        ]);
-        setUsers(usersRes);
-        setOrgs(orgsRes);
-        setApplications(appsRes);
-        if (orgsRes && orgsRes.length > 0) {
-          setForm(f => ({ ...f, organizationId: orgsRes[0].id }));
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
+    loadData();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, searchQuery, roleFilter]);
 
   const orgMap = useMemo(() => {
     const map: Record<number, string> = {};
-    orgs.forEach(o => { map[o.id] = o.name; });
+    orgs.forEach((o) => {
+      map[o.id] = o.name;
+    });
     return map;
   }, [orgs]);
 
@@ -47,22 +88,64 @@ export function AdminUsersPage() {
     try {
       await api.put(`/users/${id}/${action}`);
       const data = await api.get("/users");
-      setUsers(data);
+      setUsers(Array.isArray(data) ? data : []);
+      showNotification("success", "Account Updated", `User #${id} ${action} succeeded.`);
     } catch (e: any) {
-      alert("Action failed: " + e.message);
+      showNotification("error", "Action Failed", e.message || "Could not update user status.");
     }
   };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await api.post("/users", form);
       setShowModal(false);
-      setForm({ fullName: "", username: "", email: "", password: "", role: "USER", organizationId: orgs[0]?.id || 1 });
+      setForm({
+        fullName: "",
+        username: "",
+        email: "",
+        password: "",
+        role: "USER",
+        organizationId: orgs[0]?.id || 1,
+      });
       const data = await api.get("/users");
-      setUsers(data);
+      setUsers(Array.isArray(data) ? data : []);
+      showNotification("success", "User Created", "The new account has been provisioned.");
     } catch (err: any) {
-      alert("Failed to create user: " + err.message);
+      showNotification("error", "Creation Failed", err.message || "Could not create user.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleApproveApp = async (app: any) => {
+    try {
+      const res = await api.post(`/applications/${app.id}/approve`, {});
+      const [appsRes, usersRes] = await Promise.all([
+        api.get("/applications"),
+        api.get("/users"),
+      ]);
+      setApplications(Array.isArray(appsRes) ? appsRes : []);
+      setUsers(Array.isArray(usersRes) ? usersRes : []);
+      setApprovedNotice({
+        username: app.username,
+        password: res.generatedPassword,
+      });
+      showNotification("success", "Application Approved", `Account created for ${app.fullName}.`);
+    } catch (e: any) {
+      showNotification("error", "Approval Failed", e.message || "Could not approve application.");
+    }
+  };
+
+  const handleRejectApp = async (app: any) => {
+    try {
+      await api.post(`/applications/${app.id}/reject`, {});
+      const appsRes = await api.get("/applications");
+      setApplications(Array.isArray(appsRes) ? appsRes : []);
+      showNotification("info", "Application Rejected", `Request from ${app.fullName} rejected.`);
+    } catch (e: any) {
+      showNotification("error", "Rejection Failed", e.message || "Could not reject application.");
     }
   };
 
@@ -73,319 +156,508 @@ export function AdminUsersPage() {
     return ["ISSUER", "VERIFIER", "USER"];
   };
 
-  const pendingCount = applications.filter(a => a.status === 'PENDING').length;
+  const pendingApps = applications.filter((a) => a.status === "PENDING").length;
+  const activeUsersCount = users.filter((u) => u.status === "ACTIVE").length;
+
+  const filteredUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return users.filter((u) => {
+      if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
+      if (q) {
+        const hay = [u.fullName, u.username, u.email, u.role, orgMap[u.organizationId]]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [users, searchQuery, roleFilter, orgMap]);
+
+  const filteredApps = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return applications;
+    return applications.filter((a) =>
+      [a.fullName, a.username, a.email, a.notes, a.status]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [applications, searchQuery]);
+
+  const paginatedUsers = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredUsers.slice(start, start + pageSize);
+  }, [filteredUsers, currentPage, pageSize]);
+
+  const paginatedApps = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredApps.slice(start, start + pageSize);
+  }, [filteredApps, currentPage, pageSize]);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">User & Access Management</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Manage user accounts, organizations, and registration applications</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <div className="flex bg-slate-200 dark:bg-slate-800 p-1 rounded-xl">
+      <PageHeader
+        title="User Access"
+        description="Manage RBAC user accounts, organizational assignments, and portal access applications"
+        actions={
+          <>
             <button
-              onClick={() => setActiveTab("users")}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                activeTab === "users"
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
+              type="button"
+              onClick={loadData}
+              disabled={loading}
+              className="h-9 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182235] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
-              Users ({users.length})
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
             </button>
             <button
-              onClick={() => setActiveTab("applications")}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all relative ${
-                activeTab === "applications"
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              Applications
-              {pendingCount > 0 && (
-                <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-blue-600 text-white rounded-full text-[10px] font-bold">
-                  {pendingCount}
-                </span>
-              )}
-            </button>
-          </div>
-          {activeTab === "users" && (
-            <button
+              type="button"
               onClick={() => setShowModal(true)}
-              className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium text-sm flex items-center space-x-2 shadow-lg shadow-blue-600/30 transition-all"
+              className="h-9 px-3.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Add User</span>
             </button>
-          )}
-        </div>
+          </>
+        }
+      />
+
+      {error && <ErrorState message={error} onRetry={loadData} />}
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard label="Total Users" value={users.length} loading={loading} />
+        <KpiCard label="Active Accounts" value={activeUsersCount} tone="success" loading={loading} />
+        <KpiCard
+          label="Pending Applications"
+          value={pendingApps}
+          tone={pendingApps > 0 ? "warning" : "default"}
+          loading={loading}
+        />
+        <KpiCard label="Organizations" value={orgs.length} loading={loading} />
       </div>
 
-      {activeTab === "users" && (
-        <div className="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-lg">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th className="p-4">ID</th>
-                  <th className="p-4">Full Name</th>
-                  <th className="p-4">Username</th>
-                  <th className="p-4">Email</th>
-                  <th className="p-4">Organization</th>
-                  <th className="p-4">Role</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-sm text-slate-700 dark:text-slate-300">
-                {loading ? (
-                  <tr><td colSpan={8} className="p-6 text-center text-slate-500">Loading users...</td></tr>
-                ) : users.length === 0 ? (
-                  <tr><td colSpan={8} className="p-6 text-center text-slate-500">No users found.</td></tr>
-                ) : (
-                  users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="p-4 font-mono text-slate-500 dark:text-slate-400">#{u.id}</td>
-                      <td className="p-4 font-semibold text-slate-900 dark:text-white">{u.fullName}</td>
-                      <td className="p-4 font-mono text-xs text-blue-400">{u.username}</td>
-                      <td className="p-4 text-slate-500 dark:text-slate-400">{u.email}</td>
-                      <td className="p-4 text-slate-600 dark:text-slate-300">
-                        <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-medium">
-                          <Building2 className="w-3.5 h-3.5 text-blue-400" />
-                          <span>{orgMap[u.organizationId] || `Org #${u.organizationId}`}</span>
-                        </span>
-                      </td>
-                      <td className="p-4 font-mono text-xs text-purple-400 uppercase">{u.role}</td>
-                      <td className="p-4">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                          u.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                          'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                        }`}>
-                          {u.status}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right space-x-2">
-                        {u.status === 'ACTIVE' ? (
-                          <button
-                            onClick={() => handleAction(u.id, "suspend")}
-                            className="px-2.5 py-1 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 rounded-lg text-xs font-medium border border-amber-500/30"
-                          >
-                            Suspend
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => handleAction(u.id, "activate")}
-                            className="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 rounded-lg text-xs font-medium border border-emerald-500/30"
-                          >
-                            Activate
-                          </button>
-                        )}
+      <SectionCard
+        headerActions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name, username, email..."
+                className="h-8 pl-8 pr-3 text-xs bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6] w-52"
+              />
+            </div>
+            {activeTab === "users" && (
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                aria-label="Filter by role"
+                className="h-8 px-2.5 text-xs bg-white dark:bg-[#182235] border border-slate-200 dark:border-slate-700 rounded-md text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#3B82F6]"
+              >
+                <option value="ALL">All Roles</option>
+                <option value="SUPER_ADMIN">Super Admin</option>
+                <option value="ADMIN">Admin</option>
+                <option value="ISSUER">Issuer</option>
+                <option value="VERIFIER">Verifier</option>
+                <option value="USER">User</option>
+              </select>
+            )}
+          </div>
+        }
+        title={activeTab === "users" ? "Directory Accounts" : "Access Applications"}
+        subtitle={
+          activeTab === "users"
+            ? "Active and suspended user accounts across organizations"
+            : "Review external access requests before provisioning credentials"
+        }
+        noPadding
+      >
+        {/* Tab Bar */}
+        <div className="px-5 pt-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-6">
+          <button
+            type="button"
+            onClick={() => setActiveTab("users")}
+            className={`pb-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+              activeTab === "users"
+                ? "border-[#3B82F6] text-slate-900 dark:text-slate-50"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+            }`}
+          >
+            Users ({users.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("applications")}
+            className={`pb-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+              activeTab === "applications"
+                ? "border-[#3B82F6] text-slate-900 dark:text-slate-50"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+            }`}
+          >
+            Access Applications ({pendingApps} pending)
+          </button>
+        </div>
+
+        {activeTab === "users" ? (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1220]/60 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <th className="px-5 py-3">User</th>
+                    <th className="px-4 py-3">Username</th>
+                    <th className="px-4 py-3">Organization</th>
+                    <th className="px-4 py-3">Role</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                  {loading ? (
+                    <TableSkeleton rows={5} columns={6} />
+                  ) : paginatedUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={6}>
+                        <EmptyState
+                          icon={<Users className="w-5 h-5" />}
+                          title="No users match"
+                          description="Adjust your search or role filter."
+                        />
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+                  ) : (
+                    paginatedUsers.map((u) => (
+                      <tr
+                        key={u.id}
+                        className="hover:bg-slate-50 dark:hover:bg-[#182235]/50 transition-colors"
+                      >
+                        <td className="px-5 py-3">
+                          <div className="font-medium text-slate-900 dark:text-slate-100">
+                            {u.fullName}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {u.email}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                          {u.username}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                          {orgMap[u.organizationId] || `Org #${u.organizationId}`}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                          {u.role?.replace(/_/g, " ")}
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusIndicator status={u.status || "ACTIVE"} />
+                        </td>
+                        <td className="px-5 py-3 text-right whitespace-nowrap">
+                          {u.status === "ACTIVE" ? (
+                            <button
+                              type="button"
+                              onClick={() => handleAction(u.id, "suspend")}
+                              className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-[#D97706] dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors"
+                            >
+                              Suspend
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleAction(u.id, "activate")}
+                              className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-[#16A34A] dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
+                            >
+                              Activate
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+            {!loading && filteredUsers.length > 0 && (
+              <PaginationControls
+                totalItems={filteredUsers.length}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1220]/60 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <th className="px-5 py-3">Applicant</th>
+                    <th className="px-4 py-3">Username</th>
+                    <th className="px-4 py-3">Organization</th>
+                    <th className="px-4 py-3">Notes</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                  {loading ? (
+                    <TableSkeleton rows={4} columns={6} />
+                  ) : paginatedApps.length === 0 ? (
+                    <tr>
+                      <td colSpan={6}>
+                        <EmptyState
+                          title="No access applications"
+                          description="External registration requests will appear here for review."
+                        />
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedApps.map((app) => (
+                      <tr
+                        key={app.id}
+                        className="hover:bg-slate-50 dark:hover:bg-[#182235]/50 transition-colors"
+                      >
+                        <td className="px-5 py-3">
+                          <div className="font-medium text-slate-900 dark:text-slate-100">
+                            {app.fullName}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {app.email}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                          {app.username}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                          {orgMap[app.organizationId] || `Org #${app.organizationId}`}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-xs truncate">
+                          {app.notes || "—"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusIndicator status={app.status || "PENDING"} />
+                        </td>
+                        <td className="px-5 py-3 text-right whitespace-nowrap">
+                          {app.status === "PENDING" ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleApproveApp(app)}
+                                className="px-2.5 py-1 rounded bg-[#16A34A] hover:bg-emerald-700 text-white text-xs font-medium transition-colors"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRejectApp(app)}
+                                className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-[#DC2626] dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-medium transition-colors"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+            {!loading && filteredApps.length > 0 && (
+              <PaginationControls
+                totalItems={filteredApps.length}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+              />
+            )}
+          </>
+        )}
+      </SectionCard>
 
-      {activeTab === "applications" && (
-        <div className="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-lg">
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-950/50">
+      {/* Add User Modal */}
+      <Modal
+        isOpen={showModal}
+        onClose={() => !submitting && setShowModal(false)}
+        title="Provision User Account"
+        subtitle="Create a new user with organizational and RBAC role assignments"
+        size="md"
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <h3 className="font-bold text-slate-900 dark:text-white">User Access Applications</h3>
-              <p className="text-xs text-slate-500">Review public user registrations. Approving creates a user account with password <code className="text-blue-400">{"{firstname}@26"}</code>.</p>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Full Name
+              </label>
+              <input
+                type="text"
+                required
+                value={form.fullName}
+                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                placeholder="Jane Doe"
+                className="w-full px-3 py-2 bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Username
+              </label>
+              <input
+                type="text"
+                required
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                placeholder="janedoe"
+                className="w-full px-3 py-2 bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6]"
+              />
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th className="p-4">ID</th>
-                  <th className="p-4">Full Name</th>
-                  <th className="p-4">Username</th>
-                  <th className="p-4">Email</th>
-                  <th className="p-4">Organization</th>
-                  <th className="p-4">Notes</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-sm text-slate-700 dark:text-slate-300">
-                {applications.length === 0 ? (
-                  <tr><td colSpan={8} className="p-6 text-center text-slate-500">No applications found.</td></tr>
-                ) : (
-                  applications.map((app) => (
-                    <tr key={app.id} className="hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="p-4 font-mono text-slate-500">#{app.id}</td>
-                      <td className="p-4 font-semibold text-slate-900 dark:text-white">{app.fullName}</td>
-                      <td className="p-4 font-mono text-xs text-blue-400">{app.username}</td>
-                      <td className="p-4 text-slate-500">{app.email}</td>
-                      <td className="p-4 text-slate-600 dark:text-slate-300">
-                        <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-medium">
-                          <Building2 className="w-3.5 h-3.5 text-blue-400" />
-                          <span>{orgMap[app.organizationId] || `Org #${app.organizationId}`}</span>
-                        </span>
-                      </td>
-                      <td className="p-4 text-slate-500 truncate max-w-xs">{app.notes || "-"}</td>
-                      <td className="p-4">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                          app.status === 'PENDING' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                          app.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                          'bg-red-500/10 text-red-400 border border-red-500/20'
-                        }`}>
-                          {app.status}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right space-x-2">
-                        {app.status === 'PENDING' && (
-                          <>
-                            <button
-                              onClick={async () => {
-                                try {
-                                  const res = await api.post(`/applications/${app.id}/approve`, {});
-                                  alert(`Application approved successfully!\nUser account created.\nGenerated Password: ${res.generatedPassword}`);
-                                  const [appsRes, usersRes] = await Promise.all([api.get("/applications"), api.get("/users")]);
-                                  setApplications(appsRes);
-                                  setUsers(usersRes);
-                                } catch (e: any) {
-                                  alert("Approval failed: " + e.message);
-                                }
-                              }}
-                              className="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 rounded-lg text-xs font-medium border border-emerald-500/30"
-                            >
-                              Approve
-                            </button>
-                            <button
-                              onClick={async () => {
-                                try {
-                                  await api.post(`/applications/${app.id}/reject`, {});
-                                  const appsRes = await api.get("/applications");
-                                  setApplications(appsRes);
-                                } catch (e: any) {
-                                  alert("Rejection failed: " + e.message);
-                                }
-                              }}
-                              className="px-2.5 py-1 bg-red-600/20 hover:bg-red-600/30 text-red-300 rounded-lg text-xs font-medium border border-red-500/30"
-                            >
-                              Reject
-                            </button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
 
-      {showModal && (
-        <div className="fixed inset-0 z-50 bg-white dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Add New User</h3>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={form.fullName}
-                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                  placeholder="John Doe"
-                />
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Email Address
+            </label>
+            <input
+              type="email"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="jane@organization.com"
+              className="w-full px-3 py-2 bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="Set initial password"
+                className="w-full px-3 pr-9 py-2 bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Organization
+              </label>
+              <select
+                value={form.organizationId}
+                onChange={(e) =>
+                  setForm({ ...form, organizationId: Number(e.target.value) })
+                }
+                className="w-full px-3 py-2 bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6]"
+              >
+                {orgs.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name} ({o.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Role
+              </label>
+              <select
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                className="w-full px-3 py-2 bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6]"
+              >
+                {getAvailableRoles().map((role) => (
+                  <option key={role} value={role}>
+                    {role.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              className="px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-4 py-2 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white text-xs font-medium disabled:opacity-50"
+            >
+              {submitting ? "Provisioning..." : "Create User"}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Approved Credentials Modal (replaces window.alert) */}
+      <Modal
+        isOpen={Boolean(approvedNotice)}
+        onClose={() => setApprovedNotice(null)}
+        title="Account Provisioned"
+        subtitle="Share the temporary credentials securely with the user"
+        size="sm"
+      >
+        {approvedNotice && (
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-md bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 flex items-center gap-2.5 text-xs text-slate-800 dark:text-slate-200">
+              <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+              <span>Application approved and user account created.</span>
+            </div>
+            <div className="border border-slate-200 dark:border-slate-800 rounded-md divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+              <div className="px-3.5 py-2.5 flex items-center justify-between">
+                <span className="text-slate-500 dark:text-slate-400">Username</span>
+                <span className="font-mono font-medium text-slate-900 dark:text-slate-100">
+                  {approvedNotice.username}
+                </span>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Username</label>
-                <input
-                  type="text"
-                  required
-                  value={form.username}
-                  onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                  placeholder="johndoe"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Email</label>
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                  placeholder="john@example.com"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Password</label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 pr-10 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                    placeholder="••••••••"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                    tabIndex={-1}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+              <div className="px-3.5 py-2.5 flex items-center justify-between">
+                <span className="text-slate-500 dark:text-slate-400">Temporary Password</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono font-semibold text-[#3B82F6] dark:text-blue-400">
+                    {approvedNotice.password}
+                  </span>
+                  <CopyButton text={approvedNotice.password} />
                 </div>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Organization</label>
-                <select
-                  value={form.organizationId}
-                  onChange={(e) => setForm({ ...form, organizationId: Number(e.target.value) })}
-                  className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                >
-                  {orgs.map((o) => (
-                    <option key={o.id} value={o.id}>{o.name} ({o.code})</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Role</label>
-                <select
-                  value={form.role}
-                  onChange={(e) => setForm({ ...form, role: e.target.value })}
-                  className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                >
-                  {getAvailableRoles().map((role) => (
-                    <option key={role} value={role}>{role}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex justify-end space-x-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm font-medium hover:bg-slate-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-500 shadow-lg shadow-blue-600/30"
-                >
-                  Create User
-                </button>
-              </div>
-            </form>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setApprovedNotice(null)}
+                className="px-4 py-2 rounded-md bg-slate-900 dark:bg-[#3B82F6] text-white text-xs font-medium"
+              >
+                Done
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }

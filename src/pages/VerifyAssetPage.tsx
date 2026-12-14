@@ -1,25 +1,33 @@
 import React, { useState, useEffect } from "react";
 import { digitalAssetApi } from "../services/digitalAssetApi";
-import { api } from "../api/client";
-import { Search, CheckCircle2, XCircle, FileText, Folder, Check, Copy, ExternalLink, ShieldCheck, AlertTriangle } from "lucide-react";
+import { format } from "date-fns";
+import {
+  Search,
+  CheckCircle2,
+  XCircle,
+  ShieldCheck,
+  AlertTriangle,
+  ExternalLink,
+  Maximize2,
+} from "lucide-react";
+import { FilePreview } from "../components/FilePreview";
+import {
+  PageHeader,
+  SectionCard,
+  StatusIndicator,
+  CopyButton,
+  Modal,
+  formatCategoryLabel,
+} from "../components/ui/EnterpriseUI";
 
-export function VerifyAssetPage() {
-  const [assetId, setAssetId] = useState("");
+export function VerifyAssetPage({ initialAssetId }: { initialAssetId?: string }) {
+  const [assetId, setAssetId] = useState(initialAssetId || "");
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [result, setResult] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
   const [verificationResult, setVerificationResult] = useState<boolean | null>(null);
-
-  // Initialize from URL params
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const idParam = params.get("assetId");
-    if (idParam) {
-      setAssetId(idParam);
-      handleSearchById(idParam);
-    }
-  }, []);
+  const [showFullPreview, setShowFullPreview] = useState(false);
 
   const handleSearchById = async (id: string) => {
     if (!id.trim()) return;
@@ -28,237 +36,300 @@ export function VerifyAssetPage() {
     setResult(null);
     setVerificationResult(null);
     try {
-      const data = await digitalAssetApi.getDigitalAsset(id);
+      const data = await digitalAssetApi.getDigitalAsset(id.trim());
       setResult(data);
     } catch (err: any) {
-      if (err.message.includes("404") || err.message.toLowerCase().includes("not found")) {
-        setError("Not Found");
+      if (
+        err.message?.includes("404") ||
+        err.message?.toLowerCase().includes("not found")
+      ) {
+        setError("NOT_FOUND");
       } else {
-        setError(err.message || "An error occurred while verifying the asset.");
+        setError(err.message || "An error occurred while looking up the document.");
       }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSearch = async (e: React.FormEvent) => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const idParam = initialAssetId || params.get("assetId");
+    if (idParam) {
+      setAssetId(idParam);
+      handleSearchById(idParam);
+    }
+  }, [initialAssetId]);
+
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     handleSearchById(assetId);
   };
 
   const handleVerifyIntegrity = async () => {
     if (!result) return;
+    setVerifying(true);
     try {
-      const vResult = await digitalAssetApi.verifyDigitalAsset(result.assetId || result.id);
+      await digitalAssetApi.verifyDigitalAsset(result.assetId || String(result.id));
       setVerificationResult(true);
-    } catch (err: any) {
+    } catch {
       setVerificationResult(false);
+    } finally {
+      setVerifying(false);
     }
   };
 
-  const handlePreview = () => {
-    if (!result) return;
-    const fileUrl = digitalAssetApi.getDigitalAssetFileUrl(result.assetId || result.id);
-    window.open(fileUrl, '_blank');
-  };
-
-  const handleCopy = (text: string, type: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(type);
-    setTimeout(() => setCopied(null), 2000);
-  };
+  const fileUrl = result
+    ? digitalAssetApi.getDigitalAssetFileUrl(result.assetId || String(result.id))
+    : null;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <div className="text-center space-y-2 mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Verify Digital Asset</h1>
-        <p className="text-slate-500 dark:text-slate-400">Enter an Asset ID to locate and verify a registered digital asset.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Verify Document"
+        description="Locate a registered digital document by its Document ID and verify cryptographic integrity"
+      />
 
-      <div className="bg-white dark:bg-[#0d0d0f] rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-white/10">
-        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1">
+      {/* Search Card */}
+      <SectionCard
+        title="Document Lookup"
+        subtitle="Enter an Asset ID (e.g. AST-2026-F981CBA2) or numeric record ID"
+      >
+        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               required
               value={assetId}
               onChange={(e) => setAssetId(e.target.value)}
               disabled={loading}
-              placeholder="e.g. AST-2026-8F42K91"
-              className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+              placeholder="AST-2026-F981CBA2"
+              className="w-full h-10 pl-9 pr-4 bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 rounded-md text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3B82F6] disabled:opacity-50"
             />
           </div>
           <button
             type="submit"
             disabled={loading || !assetId.trim()}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium flex items-center justify-center space-x-2 transition-all shadow-sm disabled:opacity-50"
+            className="h-10 px-5 bg-[#3B82F6] hover:bg-blue-600 text-white rounded-md text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
           >
-            {loading ? (
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-            ) : (
-              <>
-                <Search className="w-5 h-5" />
-                <span>Search Asset</span>
-              </>
-            )}
+            <Search className="w-4 h-4" />
+            <span>{loading ? "Searching..." : "Locate Document"}</span>
           </button>
         </form>
-      </div>
+      </SectionCard>
 
       {loading && (
-        <div className="text-center py-12 text-slate-500">
-          <div className="w-8 h-8 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
-          <p>Searching for asset...</p>
-        </div>
+        <SectionCard>
+          <div className="py-10 flex flex-col items-center justify-center gap-3">
+            <div className="w-6 h-6 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-[#3B82F6] animate-spin" />
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Querying document registry...
+            </p>
+          </div>
+        </SectionCard>
       )}
 
-      {error === "Not Found" && (
-        <div className="bg-white dark:bg-[#0d0d0f] rounded-3xl p-12 text-center border border-slate-200 dark:border-white/10 shadow-sm animate-in fade-in zoom-in-95">
-          <XCircle className="w-16 h-16 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Asset Not Found</h2>
-          <p className="text-slate-500 mb-6">No registered asset was found for this Asset ID.</p>
-          <button
-            onClick={() => { setError(null); setAssetId(""); }}
-            className="px-6 py-2.5 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 rounded-xl font-medium transition-all"
-          >
-            Try Again
-          </button>
-        </div>
+      {error === "NOT_FOUND" && (
+        <SectionCard>
+          <div className="py-10 text-center space-y-2">
+            <XCircle className="w-8 h-8 text-slate-400 mx-auto" />
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Document Not Found
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              No registered document matches "{assetId}". Check the identifier and try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setAssetId("");
+              }}
+              className="mt-2 px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              Reset Search
+            </button>
+          </div>
+        </SectionCard>
       )}
 
-      {error && error !== "Not Found" && (
-        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 p-4 rounded-xl text-center">
+      {error && error !== "NOT_FOUND" && (
+        <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/60 text-xs text-[#DC2626] dark:text-red-400">
           {error}
         </div>
       )}
 
       {result && (
-        <div className="bg-white dark:bg-[#0d0d0f] rounded-3xl overflow-hidden border border-slate-200 dark:border-white/10 shadow-sm animate-in fade-in slide-in-from-bottom-4">
-          <div className="p-6 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center space-x-3">
-              <div className="p-2.5 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="w-6 h-6" />
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {/* Left: Document Metadata & Integrity Verification */}
+          <SectionCard
+            title={result.assetName || "Registered Document"}
+            subtitle={`Document ID: ${result.assetId || result.id}`}
+            className="lg:col-span-3"
+            headerActions={
+              <div className="flex items-center gap-2">
+                <CopyButton text={result.assetId || String(result.id)} label="Copy ID" />
+                <StatusIndicator status={result.status || "REGISTERED"} />
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Asset Found</h2>
-                <p className="text-sm text-slate-500">Asset successfully located in the registry.</p>
-              </div>
-            </div>
-            
-            <div className="bg-slate-100 dark:bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/5 flex items-center space-x-3">
-              <div>
-                <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Asset ID</p>
-                <p className="text-sm font-mono font-bold text-slate-900 dark:text-white">{result.assetId || result.id}</p>
-              </div>
-              <button 
-                onClick={() => handleCopy(result.assetId || result.id, 'id')}
-                className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors"
-                title="Copy Asset ID"
-              >
-                {copied === 'id' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-              </button>
-            </div>
-          </div>
-
-          <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-6">
-              <div>
-                <h4 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">Asset Name</h4>
-                <p className="text-base font-medium text-slate-900 dark:text-white">{result.assetName || "Unknown"}</p>
-              </div>
-              <div>
-                <h4 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">Asset Type</h4>
-                <p className="text-base font-medium text-slate-900 dark:text-white">{result.assetType || "Unknown"}</p>
-              </div>
-              <div>
-                <h4 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">Status</h4>
-                <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold inline-block border ${
-                  result.status === "ACTIVE" || result.status === "REGISTERED"
-                    ? "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20"
-                    : "bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20"
-                }`}>
-                  {result.status || "REGISTERED"}
-                </span>
-              </div>
-              <div>
-                <h4 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">Created</h4>
-                <p className="text-base font-medium text-slate-900 dark:text-white">
-                  {result.createdAt ? new Date(result.createdAt).toLocaleDateString("en-GB", { day: '2-digit', month: 'long', year: 'numeric' }) : "Unknown"}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div className="bg-slate-50 dark:bg-[#1a1a1f] rounded-2xl p-5 border border-slate-200 dark:border-white/5 space-y-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center space-x-2 text-slate-700 dark:text-slate-300">
-                    <FileText className="w-4 h-4" />
-                    <h4 className="text-sm font-bold">File Details</h4>
-                  </div>
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-[10px] uppercase">
-                    {result.fileFormat || "FILE"}
+            }
+          >
+            <div className="space-y-5">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                <div className="px-4 py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-500 dark:text-slate-400">Category</span>
+                  <span className="font-medium text-slate-900 dark:text-slate-100">
+                    {formatCategoryLabel(result.assetType)}
+                  </span>
+                </div>
+                <div className="px-4 py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-500 dark:text-slate-400">File Name</span>
+                  <span className="font-medium text-slate-900 dark:text-slate-100">
+                    {result.fileName || "—"}
+                  </span>
+                </div>
+                <div className="px-4 py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-500 dark:text-slate-400">Format</span>
+                  <span className="font-mono text-slate-900 dark:text-slate-100">
+                    {result.fileFormat || "—"}
+                  </span>
+                </div>
+                <div className="px-4 py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-500 dark:text-slate-400">Registered On</span>
+                  <span className="tabular-nums text-slate-900 dark:text-slate-100">
+                    {result.createdAt
+                      ? format(new Date(result.createdAt), "MMM d, yyyy HH:mm")
+                      : "—"}
+                  </span>
+                </div>
+                <div className="px-4 py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-500 dark:text-slate-400">SHA-256 Digest</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300 truncate max-w-[220px]">
+                      {result.assetHash || "—"}
+                    </span>
+                    {result.assetHash && <CopyButton text={result.assetHash} />}
                   </div>
                 </div>
-                
-                <div>
-                  <h5 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">File Name</h5>
-                  <p className="text-sm font-medium text-slate-900 dark:text-white">{result.fileName || "-"}</p>
+                <div className="px-4 py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-500 dark:text-slate-400">Blockchain Anchor</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-mono text-[11px] text-[#3B82F6] dark:text-blue-400 truncate max-w-[220px]">
+                      {result.blockchainTxHash || "—"}
+                    </span>
+                    {result.blockchainTxHash && <CopyButton text={result.blockchainTxHash} />}
+                  </div>
                 </div>
-                <div>
-                  <h5 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">Format</h5>
-                  <p className="text-sm font-medium text-slate-900 dark:text-white">{result.fileFormat || "-"}</p>
-                </div>
+              </div>
 
-                <div className="pt-4 flex flex-col sm:flex-row gap-3 border-t border-slate-200 dark:border-white/5">
-                  <button
-                    onClick={handlePreview}
-                    className="flex-1 py-2.5 px-4 bg-white dark:bg-[#0d0d0f] border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center justify-center space-x-2 transition-all shadow-sm"
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleVerifyIntegrity}
+                  disabled={verifying}
+                  className="px-4 py-2 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{verifying ? "Verifying..." : "Verify Integrity"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResult(null);
+                    setAssetId("");
+                    setVerificationResult(null);
+                  }}
+                  className="px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  Verify Another
+                </button>
+              </div>
+
+              {verificationResult === true && (
+                <div className="p-3.5 rounded-md bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      Integrity Verified
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      The document matches its anchored cryptographic hash on record.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {verificationResult === false && (
+                <div className="p-3.5 rounded-md bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/60 flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-[#DC2626] dark:text-red-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      Integrity Check Failed
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      The file hash does not match the original anchored digest.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </SectionCard>
+
+          {/* Right: Inline File Preview */}
+          <SectionCard
+            title="Document Preview"
+            subtitle={result.fileName || "Attached visual artifact"}
+            className="lg:col-span-2"
+            headerActions={
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowFullPreview(true)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>Expand</span>
+                </button>
+                {fileUrl && (
+                  <a
+                    href={fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#3B82F6] dark:text-blue-400 hover:underline"
                   >
-                    <ExternalLink className="w-4 h-4" />
-                    <span>Preview File</span>
-                  </button>
-                  <button
-                    onClick={handleVerifyIntegrity}
-                    className="flex-1 py-2.5 px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 rounded-xl text-sm font-medium flex items-center justify-center space-x-2 transition-all shadow-sm"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Verify Integrity</span>
-                  </button>
-                </div>
-                
-                {verificationResult === true && (
-                  <div className="mt-4 p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl flex items-start space-x-2 animate-in fade-in slide-in-from-top-2">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-bold text-emerald-900 dark:text-emerald-300">Integrity Verified</p>
-                      <p className="text-xs text-emerald-700 dark:text-emerald-400/80">The digital asset matches the original cryptographic hash on record.</p>
-                    </div>
-                  </div>
-                )}
-                
-                {verificationResult === false && (
-                  <div className="mt-4 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl flex items-start space-x-2 animate-in fade-in slide-in-from-top-2">
-                    <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-bold text-red-900 dark:text-red-300">Integrity Check Failed</p>
-                      <p className="text-xs text-red-700 dark:text-red-400/80">The file has been modified or is missing. The current hash does not match the original record.</p>
-                    </div>
-                  </div>
+                    <span>Raw</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 )}
               </div>
-            </div>
-          </div>
-          
-          <div className="p-6 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/50 flex justify-end space-x-3">
-             <button
-               onClick={() => { setResult(null); setAssetId(""); }}
-               className="px-5 py-2.5 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 rounded-xl font-medium transition-all"
-             >
-               Verify Another
-             </button>
-          </div>
+            }
+          >
+            <FilePreview
+              fileName={result.fileName || result.assetName}
+              fileFormat={result.fileFormat}
+              fileUrl={fileUrl}
+              className="w-full min-h-[260px]"
+            />
+          </SectionCard>
         </div>
       )}
+
+      <Modal
+        isOpen={showFullPreview && Boolean(result)}
+        onClose={() => setShowFullPreview(false)}
+        title={result?.assetName || "Document Preview"}
+        subtitle={result?.fileName || result?.assetId}
+        size="xl"
+      >
+        {result && (
+          <FilePreview
+            fileName={result.fileName || result.assetName}
+            fileFormat={result.fileFormat}
+            fileUrl={fileUrl}
+            className="w-full min-h-[420px]"
+          />
+        )}
+      </Modal>
     </div>
   );
 }

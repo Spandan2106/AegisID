@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
-import { api } from '../api/client';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from "react";
+import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import { api } from "../api/client";
 
-export type NotificationType = 'success' | 'error' | 'info';
+export type NotificationType = "success" | "error" | "info";
 
 export interface Notification {
   id: string;
@@ -32,20 +32,29 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   const fetchNotifications = useCallback(async () => {
     try {
-      const data = await api.get('/notifications');
+      const data = await api.get("/notifications");
       if (data && Array.isArray(data)) {
-        const sortedData = data.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-        setHistory(prev => {
-          // Find truly new notifications that we didn't have before to show as active popups
+        const sortedData = data.sort(
+          (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+        );
+        setHistory((prev) => {
           if (prev.length > 0) {
-            const prevIds = new Set(prev.map(n => n.id));
-            const newNotifs = sortedData.filter(n => !prevIds.has(n.id) && (lastFetchRef.current && new Date(n.timestamp) > lastFetchRef.current));
-            
+            const prevIds = new Set(prev.map((n) => n.id));
+            const newNotifs = sortedData.filter(
+              (n) =>
+                !prevIds.has(n.id) &&
+                lastFetchRef.current &&
+                new Date(n.timestamp) > lastFetchRef.current
+            );
+
             if (newNotifs.length > 0) {
-              const toActive = newNotifs.map(n => ({ ...n, timestamp: new Date(n.timestamp) }));
-              setActiveNotifications(curr => [...curr, ...toActive]);
-              
-              toActive.forEach(n => {
+              const toActive = newNotifs.map((n) => ({
+                ...n,
+                timestamp: new Date(n.timestamp),
+              }));
+              setActiveNotifications((curr) => [...curr, ...toActive]);
+
+              toActive.forEach((n) => {
                 setTimeout(() => {
                   setActiveNotifications((curr) => curr.filter((an) => an.id !== n.id));
                 }, 5000);
@@ -53,8 +62,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             }
           }
           return sortedData.map((n: any) => ({
-             ...n,
-             timestamp: new Date(n.timestamp)
+            ...n,
+            timestamp: new Date(n.timestamp),
           }));
         });
         lastFetchRef.current = new Date();
@@ -66,14 +75,21 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 10000); // Poll every 10 seconds
+    const interval = setInterval(fetchNotifications, 10000);
     return () => clearInterval(interval);
   }, [fetchNotifications]);
 
   const showNotification = useCallback((type: NotificationType, title: string, message?: string) => {
     const id = Math.random().toString(36).substring(2, 9);
-    const newNotification: Notification = { id, type, title, message, timestamp: new Date(), read: false };
-    
+    const newNotification: Notification = {
+      id,
+      type,
+      title,
+      message,
+      timestamp: new Date(),
+      read: false,
+    };
+
     setActiveNotifications((prev) => [...prev, newNotification]);
     setHistory((prev) => [newNotification, ...prev]);
 
@@ -82,14 +98,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }, 5000);
   }, []);
 
-  const broadcastNotification = useCallback(async (type: NotificationType, title: string, message?: string) => {
-    try {
-      await api.post('/notifications', { type, title, message });
-      await fetchNotifications(); // immediately fetch to update local state
-    } catch (e) {
-      console.error("Failed to broadcast notification", e);
-    }
-  }, [fetchNotifications]);
+  const broadcastNotification = useCallback(
+    async (type: NotificationType, title: string, message?: string) => {
+      try {
+        await api.post("/notifications", { type, title, message });
+        await fetchNotifications();
+      } catch (e) {
+        console.error("Failed to broadcast notification", e);
+        throw e;
+      }
+    },
+    [fetchNotifications]
+  );
 
   const removeActiveNotification = (id: string) => {
     setActiveNotifications((prev) => prev.filter((n) => n.id !== id));
@@ -100,30 +120,55 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   };
 
   const markAllAsRead = () => {
-    setHistory(prev => prev.map(n => ({ ...n, read: true })));
+    setHistory((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   return (
-    <NotificationContext.Provider value={{ showNotification, history, activeNotifications, clearHistory, markAllAsRead, removeActiveNotification, broadcastNotification }}>
+    <NotificationContext.Provider
+      value={{
+        showNotification,
+        history,
+        activeNotifications,
+        clearHistory,
+        markAllAsRead,
+        removeActiveNotification,
+        broadcastNotification,
+      }}
+    >
       {children}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col space-y-2 pointer-events-none">
+      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2rem)]">
         {activeNotifications.map((n) => (
           <div
             key={n.id}
-            className="pointer-events-auto bg-white dark:bg-[#1a1a1f] border border-slate-200 dark:border-white/10 shadow-lg rounded-xl p-4 w-80 flex items-start space-x-3 animate-in slide-in-from-right-8 duration-300"
+            role="status"
+            className="pointer-events-auto bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-lg rounded-lg p-3.5 flex items-start gap-3"
           >
-            {n.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />}
-            {n.type === 'error' && <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
-            {n.type === 'info' && <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />}
-            <div className="flex-1">
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-white">{n.title}</h4>
-              {n.message && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{n.message}</p>}
+            {n.type === "success" && (
+              <CheckCircle2 className="w-4 h-4 text-[#16A34A] dark:text-emerald-400 shrink-0 mt-0.5" />
+            )}
+            {n.type === "error" && (
+              <AlertCircle className="w-4 h-4 text-[#DC2626] dark:text-red-400 shrink-0 mt-0.5" />
+            )}
+            {n.type === "info" && (
+              <Info className="w-4 h-4 text-[#3B82F6] dark:text-blue-400 shrink-0 mt-0.5" />
+            )}
+            <div className="flex-1 min-w-0">
+              <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-50">
+                {n.title}
+              </h4>
+              {n.message && (
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                  {n.message}
+                </p>
+              )}
             </div>
             <button
+              type="button"
               onClick={() => removeActiveNotification(n.id)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+              aria-label="Dismiss notification"
+              className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors p-0.5 rounded"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         ))}
@@ -134,6 +179,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
 export const useNotification = () => {
   const context = useContext(NotificationContext);
-  if (!context) throw new Error('useNotification must be used within a NotificationProvider');
+  if (!context) throw new Error("useNotification must be used within a NotificationProvider");
   return context;
 };
