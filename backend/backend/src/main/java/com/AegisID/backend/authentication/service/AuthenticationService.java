@@ -49,5 +49,6 @@ public class AuthenticationService {
 
     public LoginResponse currentUser(String username) {
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        return createResponse(null, userDetails);
 }
 
