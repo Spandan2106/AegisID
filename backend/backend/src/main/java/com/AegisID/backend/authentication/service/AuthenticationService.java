@@ -21,7 +21,10 @@ public class AuthenticationService {
     public AuthenticationService(
             AuthenticationManager authenticationManager,
             CustomUserDetailsService userDetailsService,
-            JwtService jwtService) {
+            JwtService jwtService,
+            UserRepository userRepository,
+            UserRoleRepository userRoleRepository,
+            RoleRepository roleRepository) {
 
         this.authenticationManager = authenticationManager;
         this.userDetailsService = userDetailsService;
