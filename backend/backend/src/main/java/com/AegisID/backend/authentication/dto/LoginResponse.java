@@ -7,6 +7,7 @@ public class LoginResponse {
     private String username;
     private Map<String, Object> user;
     private List<String> roles;
+    private List<String> permissions;
 
     public LoginResponse() {
     }
