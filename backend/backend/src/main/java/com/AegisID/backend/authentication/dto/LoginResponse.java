@@ -14,6 +14,7 @@ public class LoginResponse {
         this.username = username;
         this.user = user;
         this.roles = roles;
+        this.permissions = permissions;
     }
 
     public String getToken() {
