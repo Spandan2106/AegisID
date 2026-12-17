@@ -1,5 +1,6 @@
 param([switch]$Blockchain)
     Write-Host 'Spring Boot is ready at http://localhost:8080.'
+  } else {
     $readyBy = (Get-Date).AddSeconds(45)
     $ready = $false
     while ((Get-Date) -lt $readyBy -and -not $ready) {
