@@ -3,6 +3,7 @@ foreach ($command in @('java', 'node', 'npm')) {
   if (-not (Get-Command $command -ErrorAction SilentlyContinue)) { throw "Required command '$command' is missing from PATH." }
 }
 if (-not (Test-Path -LiteralPath (Join-Path $Root 'backend\backend\mvnw.cmd'))) { throw 'Maven wrapper is missing at backend\backend\mvnw.cmd.' }
+if ($javaVersion -notmatch '"(1[7-9]|[2-9][0-9])') { throw "Java 17 or newer is required. Detected: $javaVersion" }
 if (-not $env:DB_PASSWORD) { throw 'DB_PASSWORD is not set. Configure it in .env.local.' }
 if (-not $env:JWT_SECRET -or $env:JWT_SECRET -match '^replace-with-' ) { throw 'JWT_SECRET is not configured in .env.local.' }
 
