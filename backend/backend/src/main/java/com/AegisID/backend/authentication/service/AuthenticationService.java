@@ -62,5 +62,6 @@ public class AuthenticationService {
         String primaryRole = roles.isEmpty() ? "" : roles.get(0);
         Map<String, Object> profile = Map.of(
                 "id", user.getId(), "username", user.getUsername(), "email", user.getEmail(),
+                "fullName", user.getFullName(), "role", primaryRole,
 }
 
