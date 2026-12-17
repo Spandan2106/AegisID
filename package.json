@@ -4,7 +4,6 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "lint": "tsc --noEmit"
