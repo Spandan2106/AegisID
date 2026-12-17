@@ -3,6 +3,7 @@ package com.AegisID.backend.authentication.dto;
 
 import java.util.List;
 import java.util.Map;
+
 public class LoginResponse {
 
     private String token;
