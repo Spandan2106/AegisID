@@ -47,5 +47,6 @@ public class AuthenticationService {
         return createResponse(token, userDetails);
     }
 
+    public LoginResponse currentUser(String username) {
 }
 
