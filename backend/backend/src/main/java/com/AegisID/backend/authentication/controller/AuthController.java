@@ -27,5 +27,6 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    public ResponseEntity<LoginResponse> me(Principal principal) {
 }
 
