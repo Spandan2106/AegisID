@@ -56,5 +56,6 @@ public class AuthenticationService {
         User user = userRepository.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new IllegalStateException("Authenticated user no longer exists"));
         List<String> roles = userRoleRepository.findByUserIdAndStatus(user.getId(), UserRole.Status.ACTIVE)
+                .stream().map(UserRole::getRoleId).map(roleId -> roleRepository.findById(roleId).orElse(null))
 }
 
