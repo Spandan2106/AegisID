@@ -3,6 +3,7 @@ foreach ($command in @('java', 'node', 'npm')) {
   if (-not (Get-Command $command -ErrorAction SilentlyContinue)) { throw "Required command '$command' is missing from PATH." }
 }
 if (-not (Test-Path -LiteralPath (Join-Path $Root 'backend\backend\mvnw.cmd'))) { throw 'Maven wrapper is missing at backend\backend\mvnw.cmd.' }
+if (-not $env:JWT_SECRET -or $env:JWT_SECRET -match '^replace-with-' ) { throw 'JWT_SECRET is not configured in .env.local.' }
 
 $service = Get-Service -Name 'postgresql-x64-19' -ErrorAction SilentlyContinue
 if (-not $service) { throw 'PostgreSQL service postgresql-x64-19 was not found.' }
