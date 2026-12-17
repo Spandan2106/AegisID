@@ -64,6 +64,7 @@ public class AuthenticationService {
                 "id", user.getId(), "username", user.getUsername(), "email", user.getEmail(),
                 "fullName", user.getFullName(), "role", primaryRole,
                 "organizationId", user.getOrganizationId(), "departmentId", user.getDepartmentId() == null ? 0L : user.getDepartmentId(),
+                "status", user.getStatus());
     }
 }
 
