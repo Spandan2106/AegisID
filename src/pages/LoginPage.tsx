@@ -8,7 +8,6 @@ import {
   User,
   ArrowRight,
   ArrowLeft,
-  KeyRound,
   Eye,
   EyeOff,
   AlertCircle,
@@ -20,19 +19,11 @@ interface LoginPageProps {
   onPublicVerify?: () => void;
 }
 
-const DEMO_ACCOUNTS = [
-  { username: "johndoe", label: "Document Owner", scope: "User documents & credentials" },
-  { username: "issuer", label: "Issuer / Reviewer", scope: "Review & issue credentials" },
-  { username: "admin", label: "Institution Admin", scope: "Reviewers, methods & keys" },
-  { username: "superadmin", label: "Platform Admin", scope: "Global governance & institutions" },
-  { username: "verifier", label: "Verifier Agent", scope: "Cryptographic verification desk" },
-];
-
 export function LoginPage({ onBack, onPublicVerify }: LoginPageProps) {
   const { login } = useAuth();
   const { showNotification } = useNotification();
-  const [username, setUsername] = useState("superadmin");
-  const [password, setPassword] = useState("password");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -55,12 +46,6 @@ export function LoginPage({ onBack, onPublicVerify }: LoginPageProps) {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemoAccount = (u: string) => {
-    setUsername(u);
-    setPassword("password");
-    setError("");
   };
 
   return (
@@ -187,37 +172,9 @@ export function LoginPage({ onBack, onPublicVerify }: LoginPageProps) {
             </button>
           </form>
 
-          {/* Multi-Role Demo Account Selector */}
-          <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 mb-3">
-              <KeyRound className="w-3.5 h-3.5 text-[#3B82F6]" />
-              <span>Multi-Role Workspace Accounts</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const selected = username === acc.username;
-                return (
-                  <button
-                    key={acc.username}
-                    type="button"
-                    onClick={() => fillDemoAccount(acc.username)}
-                    className={`px-3 py-2 rounded-md border text-left transition-colors ${
-                      selected
-                        ? "border-[#3B82F6] bg-blue-50/50 dark:bg-blue-950/30"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#182235]/50 hover:bg-slate-100 dark:hover:bg-[#182235]"
-                    }`}
-                  >
-                    <p className="text-xs font-medium text-slate-900 dark:text-slate-100">
-                      {acc.label}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      {acc.scope}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
+            Sign in with an account provisioned in this AegisID backend.
+          </p>
         </div>
       </main>
     </div>
