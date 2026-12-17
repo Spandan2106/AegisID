@@ -63,5 +63,6 @@ public class AuthenticationService {
         Map<String, Object> profile = Map.of(
                 "id", user.getId(), "username", user.getUsername(), "email", user.getEmail(),
                 "fullName", user.getFullName(), "role", primaryRole,
+    }
 }
 
