@@ -1,4 +1,5 @@
 param([switch]$Blockchain)
+    $ready = $false
       if ($process.HasExited) { throw "Vite exited during startup. See $stderr and $stdout." }
       $ready = Test-NetConnection -ComputerName '127.0.0.1' -Port 5173 -InformationLevel Quiet
       if (-not $ready) { Start-Sleep -Seconds 1 }
