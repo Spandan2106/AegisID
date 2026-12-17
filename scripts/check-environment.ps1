@@ -3,3 +3,4 @@ foreach ($command in @('java', 'node', 'npm')) {
   if (-not (Get-Command $command -ErrorAction SilentlyContinue)) { throw "Required command '$command' is missing from PATH." }
 }
 if (-not (Test-Path -LiteralPath (Join-Path $Root 'backend\backend\mvnw.cmd'))) { throw 'Maven wrapper is missing at backend\backend\mvnw.cmd.' }
+}
