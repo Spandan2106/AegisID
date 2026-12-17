@@ -5,7 +5,7 @@ import license from "../assets/license.jpg";
 import passport from "../assets/passport.webp";
 
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
-const IS_DEMO = import.meta.env.VITE_DEMO_MODE !== "false";
+const IS_DEMO = import.meta.env.VITE_DEMO_MODE === "true";
 
 // Pool of demo images to cycle through
 const DEMO_ASSET_IMAGES = [digitalCertificate, idCard, license, passport];
@@ -21,7 +21,7 @@ function getDemoImageForAsset(assetId: string) {
 
 export const digitalAssetApi = {
   uploadDigitalAsset: async (formData: FormData) => {
-    return await api.postFormData("/assets/upload", formData);
+    return await api.postFormData("/assets", formData);
   },
 
   getDigitalAssets: async () => {
@@ -29,14 +29,14 @@ export const digitalAssetApi = {
   },
 
   getDigitalAsset: async (assetId: string) => {
-    return await api.get(`/assets/${assetId}`);
+    return await api.get(`/assets/asset-id/${encodeURIComponent(assetId)}`);
   },
 
   getDigitalAssetFileUrl: (assetId: string) => {
     if (IS_DEMO) {
       return getDemoImageForAsset(assetId);
     }
-    return `${API_BASE}/assets/${assetId}/file`;
+    return `${API_BASE}/assets/asset-id/${encodeURIComponent(assetId)}/file`;
   },
 
   verifyDigitalAsset: async (assetId: string) => {
@@ -44,6 +44,6 @@ export const digitalAssetApi = {
       await new Promise(resolve => setTimeout(resolve, 800));
       return { success: true };
     }
-    return await api.get(`/assets/${assetId}/verify`);
+    return await api.get(`/assets/asset-id/${encodeURIComponent(assetId)}/verify`);
   }
 };
