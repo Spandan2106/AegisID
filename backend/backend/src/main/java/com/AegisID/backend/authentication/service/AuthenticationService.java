@@ -53,5 +53,6 @@ public class AuthenticationService {
     }
 
     private LoginResponse createResponse(String token, UserDetails userDetails) {
+        User user = userRepository.findByUsername(userDetails.getUsername())
 }
 
