@@ -9,6 +9,7 @@ public class LoginResponse {
     public LoginResponse() {
     }
 
+    public LoginResponse(String token, String username, Map<String, Object> user, List<String> roles, List<String> permissions) {
         this.token = token;
         this.username = username;
         this.user = user;
