@@ -64,7 +64,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserDetails userDetails =
                     userDetailsService.loadUserByUsername(username);
 
-            // TEMPORARY DEBUG
             System.out.println("JWT USER: " + username);
             System.out.println(
                     "AUTHORITIES: " + userDetails.getAuthorities()
