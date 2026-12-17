@@ -1,4 +1,5 @@
 param([switch]$Blockchain)
+    Write-Host 'Spring Boot is ready at http://localhost:8080.'
     $ready = $false
     while ((Get-Date) -lt $readyBy -and -not $ready) {
       if ($process.HasExited) { throw "Vite exited during startup. See $stderr and $stdout." }
