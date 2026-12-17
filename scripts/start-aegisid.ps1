@@ -1,4 +1,5 @@
 param([switch]$Blockchain)
+      $ready = Test-NetConnection -ComputerName '127.0.0.1' -Port 5173 -InformationLevel Quiet
       if (-not $ready) { Start-Sleep -Seconds 1 }
     }
     if (-not $ready) { throw "Vite did not become ready within 45 seconds. See $stderr and $stdout." }
