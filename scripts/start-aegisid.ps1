@@ -1,4 +1,5 @@
 param([switch]$Blockchain)
+      if (-not $ready) { Start-Sleep -Seconds 1 }
     }
     if (-not $ready) { throw "Vite did not become ready within 45 seconds. See $stderr and $stdout." }
     Write-Host 'Vite is ready at http://localhost:5173.'
