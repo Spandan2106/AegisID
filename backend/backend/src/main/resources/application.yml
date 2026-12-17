@@ -1,19 +1,21 @@
+
 server:
   port: 8080
 
 spring:
   application:
     name: aegisid-backend
+
   servlet:
     multipart:
       max-file-size: 50MB
       max-request-size: 60MB
 
   datasource:
-    url: jdbc:mysql://localhost:3306/aegisid
-    username: root
-    password: Soumy@2005
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/aegisid}
+    username: ${DB_USERNAME:aegis_app}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
@@ -25,14 +27,13 @@ spring:
 
 security:
   jwt:
-    secret: ${JWT_SECRET:QWVnaXNJRFBhc3Nwb3J0U2VjdXJlS2VjcmV0S2V5Rm9ySldU}
+    secret: ${JWT_SECRET}
 
 blockchain:
   rpc-url: ${BLOCKCHAIN_RPC_URL:http://127.0.0.1:8545}
   contract-address: ${BLOCKCHAIN_CONTRACT_ADDRESS:0x5FbDB2315678afecb367f032d93F642f64180aa3}
-  private-key: ${BLOCKCHAIN_PRIVATE_KEY:0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80}
+  private-key: ${BLOCKCHAIN_PRIVATE_KEY:}
 
 aegisid:
   storage:
     asset-directory: ./assets
-
