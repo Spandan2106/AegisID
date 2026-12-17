@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await api.get("/auth/me");
         setUser(res.user);
-        setRoles(res.roles || [res.user.role]);
+        setRoles(res.roles || (res.user.role ? [res.user.role] : []));
         setPermissions(res.permissions || []);
       } catch (err) {
         console.error("Auth session expired", err);
@@ -56,10 +56,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (username: string, password = "password") => {
     const res = await api.post("/auth/login", { username, password });
+    if (!res?.token || !res?.user) throw new Error("The login response did not include a valid user session.");
     localStorage.setItem("aegis_token", res.token);
     setToken(res.token);
     setUser(res.user);
-    setRoles([res.user.role]);
+    setRoles(res.roles || (res.user.role ? [res.user.role] : []));
+    setPermissions(res.permissions || []);
   };
 
   const register = async (userData: any) => {
