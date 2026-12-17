@@ -10,3 +10,4 @@ coverage/
 backend/backend/assets/
 blockchain/cache/
 blockchain/artifacts/
+blockchain/typechain-types/
