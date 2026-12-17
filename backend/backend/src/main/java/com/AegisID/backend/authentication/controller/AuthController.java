@@ -28,5 +28,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<LoginResponse> me(Principal principal) {
+        return ResponseEntity.ok(authenticationService.currentUser(principal.getName()));
 }
 
