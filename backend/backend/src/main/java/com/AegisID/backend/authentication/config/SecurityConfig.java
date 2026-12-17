@@ -56,6 +56,7 @@ public class SecurityConfig {
                 // =====================================================
 
                 .csrf(csrf -> csrf.disable())
+                .formLogin(form -> form.disable())
 
 
                 // =====================================================
