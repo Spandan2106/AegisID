@@ -1,4 +1,5 @@
 param([switch]$Blockchain)
+    Write-Host 'Vite is ready at http://localhost:5173.'
   }
 }
 
