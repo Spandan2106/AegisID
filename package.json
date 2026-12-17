@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "start": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
