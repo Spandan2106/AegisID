@@ -44,7 +44,6 @@ public class AuthenticationService {
         String token =
                 jwtService.generateToken(userDetails);
 
-                token,
                 userDetails.getUsername()
         );
     }
