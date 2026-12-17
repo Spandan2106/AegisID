@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import com.AegisID.backend.role.entity.Role;
 import com.AegisID.backend.role.entity.UserRole;
+import com.AegisID.backend.role.repsitory.RoleRepository;
 
 @Service
 public class AuthenticationService {
