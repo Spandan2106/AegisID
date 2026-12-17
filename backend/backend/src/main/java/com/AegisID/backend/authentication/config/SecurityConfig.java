@@ -57,6 +57,7 @@ public class SecurityConfig {
 
                 .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable())
+                            response.setContentType("application/json");
                             response.getWriter().write("{\"error\":\"You do not have permission to perform this action\"}");
                         }))
 
