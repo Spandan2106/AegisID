@@ -1,4 +1,5 @@
 param([switch]$Blockchain)
+if ($Blockchain) { & (Join-Path $PSScriptRoot 'start-blockchain.ps1') }
 Write-Host 'AegisID is available at http://localhost:5173.'
 Write-Host "Backend health: http://localhost:8080/api/health. Logs: $LogDir"
 if (-not $Blockchain) { Write-Host 'Start Hardhat separately only for workflows that submit blockchain transactions.' }
