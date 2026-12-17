@@ -1,4 +1,5 @@
 param([switch]$Blockchain)
+  }
 }
 
 if ($Blockchain) { & (Join-Path $PSScriptRoot 'start-blockchain.ps1') }
