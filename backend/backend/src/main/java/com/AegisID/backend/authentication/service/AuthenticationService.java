@@ -10,6 +10,11 @@ import org.springframework.stereotype.Service;
 import com.AegisID.backend.role.entity.Role;
 import com.AegisID.backend.role.entity.UserRole;
 import com.AegisID.backend.role.repsitory.RoleRepository;
+import com.AegisID.backend.role.repsitory.UserRoleRepository;
+import com.AegisID.backend.user.entity.User;
+import com.AegisID.backend.user.repository.UserRepository;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class AuthenticationService {
