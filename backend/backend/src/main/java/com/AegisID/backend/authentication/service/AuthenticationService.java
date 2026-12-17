@@ -55,5 +55,6 @@ public class AuthenticationService {
     private LoginResponse createResponse(String token, UserDetails userDetails) {
         User user = userRepository.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new IllegalStateException("Authenticated user no longer exists"));
+        List<String> roles = userRoleRepository.findByUserIdAndStatus(user.getId(), UserRole.Status.ACTIVE)
 }
 
