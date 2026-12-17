@@ -19,6 +19,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
@@ -26,6 +28,7 @@ import java.util.Map;
 @Component
 @Profile("local")
 public class LocalTestAccountBootstrap implements ApplicationRunner {
+    private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
     private final OrganizationRepository organizations;
     private final UserRepository users;
     private final RoleRepository roles;
@@ -35,6 +38,7 @@ public class LocalTestAccountBootstrap implements ApplicationRunner {
     private final PasswordEncoder encoder;
     @Value("${local.bootstrap.enabled:false}") private boolean enabled;
     @Value("${LOCAL_TEST_PASSWORD:}") private String password;
+    @Value("${LOCAL_TEST_RESET_PASSWORDS:false}") private boolean resetPasswords;
 
     public LocalTestAccountBootstrap(OrganizationRepository organizations, UserRepository users,
             RoleRepository roles, PermissionRepository permissions, RolePermissionRepository rolePermissions,
@@ -46,8 +50,9 @@ public class LocalTestAccountBootstrap implements ApplicationRunner {
 
     @Override @Transactional
     public void run(ApplicationArguments args) {
-        if (!enabled) return;
+        if (!enabled) { log.info("Local test account bootstrap is disabled."); return; }
         if (password == null || password.length() < 16) throw new IllegalStateException("LOCAL_TEST_PASSWORD must be set to a local-only password of at least 16 characters.");
+        log.info("Local test account bootstrap is enabled; ensuring five local test users exist. Local password reset: {}.", resetPasswords);
         Organization org = organizations.findByOrganizationCode("AEGIS-LOCAL")
                 .orElseGet(() -> { Organization x = new Organization(); x.setOrganizationCode("AEGIS-LOCAL"); x.setName("AegisID Local Test Organization"); return organizations.save(x); });
 
@@ -69,6 +74,7 @@ public class LocalTestAccountBootstrap implements ApplicationRunner {
             }
             provision("local_" + name.toLowerCase(), name.toLowerCase().replace('_','.') + "@aegisid.local", name.replace('_',' '), org.getId(), role);
         });
+        log.info("Local test account bootstrap completed. Passwords were not changed or logged.");
     }
 
     private void provision(String username, String email, String fullName, Long organizationId, Role role) {
@@ -77,6 +83,10 @@ public class LocalTestAccountBootstrap implements ApplicationRunner {
             u.setEmployeeCode("LOCAL-" + username.toUpperCase()); u.setOrganizationId(organizationId);
             u.setStatus("ACTIVE"); u.setPasswordHash(encoder.encode(password)); return users.save(u);
         });
+        if (resetPasswords && (user.getPasswordHash() == null || !encoder.matches(password, user.getPasswordHash()))) {
+            user.setPasswordHash(encoder.encode(password));
+            users.save(user);
+        }
         if (!userRoles.existsByUserIdAndRoleIdAndStatus(user.getId(), role.getId(), UserRole.Status.ACTIVE)) {
             UserRole assignment = new UserRole(); assignment.setUserId(user.getId()); assignment.setRoleId(role.getId());
             assignment.setStatus(UserRole.Status.ACTIVE); userRoles.save(assignment);
