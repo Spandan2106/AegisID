@@ -13,6 +13,7 @@ public class LoginResponse {
         this.token = token;
         this.username = username;
         this.user = user;
+        this.roles = roles;
     }
 
     public String getToken() {
