@@ -64,6 +64,7 @@ public class SecurityConfig {
                             response.setContentType("application/json");
                             response.getWriter().write("{\"error\":\"Authentication required or credentials are invalid\"}");
                         })
+                        .accessDeniedHandler((request, response, exception) -> {
                             response.setStatus(403);
                             response.setContentType("application/json");
                             response.getWriter().write("{\"error\":\"You do not have permission to perform this action\"}");
