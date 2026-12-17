@@ -59,5 +59,6 @@ public class AuthenticationService {
                 .stream().map(UserRole::getRoleId).map(roleId -> roleRepository.findById(roleId).orElse(null))
                 .filter(role -> role != null && role.getStatus() == Role.Status.ACTIVE)
                 .map(Role::getName).distinct().toList();
+        String primaryRole = roles.isEmpty() ? "" : roles.get(0);
 }
 
