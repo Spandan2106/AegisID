@@ -9,3 +9,4 @@ coverage/
 .aegisid/
 backend/backend/assets/
 blockchain/cache/
+blockchain/artifacts/
