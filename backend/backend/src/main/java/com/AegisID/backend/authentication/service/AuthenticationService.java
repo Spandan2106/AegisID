@@ -67,6 +67,7 @@ public class AuthenticationService {
                 "status", user.getStatus());
         List<String> permissions = userDetails.getAuthorities().stream()
                 .map(authority -> authority.getAuthority()).distinct().toList();
+        return new LoginResponse(token, user.getUsername(), profile, roles, permissions);
     }
 }
 
