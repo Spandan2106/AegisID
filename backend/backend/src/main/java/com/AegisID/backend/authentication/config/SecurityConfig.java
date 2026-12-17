@@ -59,6 +59,7 @@ public class SecurityConfig {
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint((request, response, exception) -> {
                             response.setStatus(403);
                             response.setContentType("application/json");
                             response.getWriter().write("{\"error\":\"You do not have permission to perform this action\"}");
