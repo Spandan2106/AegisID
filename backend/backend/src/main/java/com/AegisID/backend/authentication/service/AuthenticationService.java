@@ -52,5 +52,6 @@ public class AuthenticationService {
         return createResponse(null, userDetails);
     }
 
+    private LoginResponse createResponse(String token, UserDetails userDetails) {
 }
 
