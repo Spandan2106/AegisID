@@ -12,6 +12,7 @@ public class LoginResponse {
     public LoginResponse(String token, String username) {
         this.token = token;
         this.username = username;
+        this.user = user;
     }
 
     public String getToken() {
