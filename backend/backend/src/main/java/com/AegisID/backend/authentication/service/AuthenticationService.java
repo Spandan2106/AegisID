@@ -58,5 +58,6 @@ public class AuthenticationService {
         List<String> roles = userRoleRepository.findByUserIdAndStatus(user.getId(), UserRole.Status.ACTIVE)
                 .stream().map(UserRole::getRoleId).map(roleId -> roleRepository.findById(roleId).orElse(null))
                 .filter(role -> role != null && role.getStatus() == Role.Status.ACTIVE)
+                .map(Role::getName).distinct().toList();
 }
 
