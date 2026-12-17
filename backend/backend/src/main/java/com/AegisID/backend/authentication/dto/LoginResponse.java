@@ -29,4 +29,11 @@ public class LoginResponse {
     public void setUsername(String username) {
         this.username = username;
     }
+
+    public Map<String, Object> getUser() { return user; }
+    public void setUser(Map<String, Object> user) { this.user = user; }
+    public List<String> getRoles() { return roles; }
+    public void setRoles(List<String> roles) { this.roles = roles; }
+    public List<String> getPermissions() { return permissions; }
+    public void setPermissions(List<String> permissions) { this.permissions = permissions; }
 }
