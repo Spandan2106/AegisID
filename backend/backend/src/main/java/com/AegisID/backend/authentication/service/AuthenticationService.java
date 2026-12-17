@@ -66,6 +66,7 @@ public class AuthenticationService {
                 "organizationId", user.getOrganizationId(), "departmentId", user.getDepartmentId() == null ? 0L : user.getDepartmentId(),
                 "status", user.getStatus());
         List<String> permissions = userDetails.getAuthorities().stream()
+                .map(authority -> authority.getAuthority()).distinct().toList();
     }
 }
 
