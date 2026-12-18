@@ -37,7 +37,6 @@ export function LoginPage({ onBack, onPublicVerify }: LoginPageProps) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const showLocalTestUsers = import.meta.env.VITE_SHOW_LOCAL_TEST_ACCOUNTS === "true";
-  const localTestPassword = import.meta.env.VITE_LOCAL_TEST_PASSWORD || "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
