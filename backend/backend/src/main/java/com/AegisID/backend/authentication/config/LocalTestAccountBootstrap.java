@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-            users.save(user);
         }
         if (!userRoles.existsByUserIdAndRoleIdAndStatus(user.getId(), role.getId(), UserRole.Status.ACTIVE)) {
             UserRole assignment = new UserRole(); assignment.setUserId(user.getId()); assignment.setRoleId(role.getId());
