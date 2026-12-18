@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-                .orElseGet(() -> { Organization x = new Organization(); x.setOrganizationCode("AEGIS-LOCAL"); x.setName("AegisID Local Test Organization"); return organizations.save(x); });
 
         Map<String, List<String>> roleGrants = Map.of(
             "PLATFORM_ADMIN", List.of("USER_READ","USER_CREATE","USER_UPDATE","USER_SUSPEND","IDENTITY_READ","IDENTITY_CREATE","IDENTITY_UPDATE","IDENTITY_VERIFY","IDENTITY_SUSPEND","IDENTITY_REVOKE","CREDENTIAL_READ","CREDENTIAL_CREATE","CREDENTIAL_VERIFY","CREDENTIAL_REVOKE","CREDENTIAL_UPDATE","ASSET_READ","ASSET_CREATE","ASSET_UPDATE","ASSET_VERIFY","ASSET_ASSIGN","ASSET_TRANSFER","ASSET_REVOKE","ASSET_MINT"),
