@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-    public void run(ApplicationArguments args) {
         if (!enabled) { log.info("Local test account bootstrap is disabled."); return; }
         if (password == null || password.length() < 16) throw new IllegalStateException("LOCAL_TEST_PASSWORD must be set to a local-only password of at least 16 characters.");
         log.info("Local test account bootstrap is enabled; ensuring five local test users exist. Local password reset: {}.", resetPasswords);
