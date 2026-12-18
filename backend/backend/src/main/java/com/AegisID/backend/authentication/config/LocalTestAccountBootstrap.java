@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-            User u = new User(); u.setUsername(username); u.setEmail(email); u.setFullName(fullName);
             u.setEmployeeCode("LOCAL-" + username.toUpperCase()); u.setOrganizationId(organizationId);
             u.setStatus("ACTIVE"); u.setPasswordHash(encoder.encode(password)); return users.save(u);
         });
