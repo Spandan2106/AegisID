@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-                    RolePermission link = new RolePermission(); link.setRoleId(role.getId()); link.setPermissionId(permission.getId()); rolePermissions.save(link);
                 }
             }
             provision("local_" + name.toLowerCase(), name.toLowerCase().replace('_','.') + "@aegisid.local", name.replace('_',' '), org.getId(), role);
