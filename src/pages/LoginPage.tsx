@@ -62,6 +62,7 @@ export function LoginPage({ onBack, onPublicVerify }: LoginPageProps) {
   const fillLocalTestUser = (testUsername: string) => {
     setUsername(testUsername);
     setPassword(localTestPassword);
+    setPassword("");
     setError("");
   };
 
