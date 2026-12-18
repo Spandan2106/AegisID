@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-            "ISSUER_REVIEWER", List.of("IDENTITY_READ","IDENTITY_VERIFY","CREDENTIAL_READ","CREDENTIAL_CREATE","CREDENTIAL_VERIFY","ASSET_READ","ASSET_VERIFY","ASSET_UPDATE"),
             "DOCUMENT_OWNER", List.of("IDENTITY_READ","IDENTITY_CREATE","CREDENTIAL_READ","ASSET_READ","ASSET_CREATE","ASSET_VERIFY"),
             "VERIFIER_AGENT", List.of("IDENTITY_READ","CREDENTIAL_READ","CREDENTIAL_VERIFY","ASSET_READ","ASSET_VERIFY"));
         roleGrants.forEach((name, grantCodes) -> {
