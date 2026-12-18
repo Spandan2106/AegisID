@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-    private void provision(String username, String email, String fullName, Long organizationId, Role role) {
         User user = users.findByUsername(username).orElseGet(() -> {
             User u = new User(); u.setUsername(username); u.setEmail(email); u.setFullName(fullName);
             u.setEmployeeCode("LOCAL-" + username.toUpperCase()); u.setOrganizationId(organizationId);
