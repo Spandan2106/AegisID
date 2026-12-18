@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-        });
         if (resetPasswords && (user.getPasswordHash() == null || !encoder.matches(password, user.getPasswordHash()))) {
             user.setPasswordHash(encoder.encode(password));
             users.save(user);
