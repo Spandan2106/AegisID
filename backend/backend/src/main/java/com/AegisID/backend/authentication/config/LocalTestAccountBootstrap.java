@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-    private final OrganizationRepository organizations;
     private final UserRepository users;
     private final RoleRepository roles;
     private final PermissionRepository permissions;
