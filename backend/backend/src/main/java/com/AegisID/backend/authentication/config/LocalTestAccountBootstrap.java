@@ -13,4 +13,3 @@ import com.AegisID.backend.role.repsitory.UserRoleRepository;
 import com.AegisID.backend.user.entity.User;
 import com.AegisID.backend.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
