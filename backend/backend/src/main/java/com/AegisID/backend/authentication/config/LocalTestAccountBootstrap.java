@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-
     @Override @Transactional
     public void run(ApplicationArguments args) {
         if (!enabled) { log.info("Local test account bootstrap is disabled."); return; }
