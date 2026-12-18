@@ -21,6 +21,7 @@ const LOCAL_TEST_USERS = [
   { username: "local_issuer_reviewer", label: "Issuer / Reviewer" },
   { username: "local_document_owner", label: "Document Owner" },
   { username: "local_verifier_agent", label: "Verifier Agent" },
+  { username: "issuer", label: "Issuer / Reviewer" },
   { username: "johndoe", label: "Document Owner" },
   { username: "verifier", label: "Verifier Agent" },
 ];
