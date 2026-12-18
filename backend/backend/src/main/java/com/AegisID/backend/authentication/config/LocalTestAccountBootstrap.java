@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-        roleGrants.forEach((name, grantCodes) -> {
             Role role = roles.findByName(name).orElseGet(() -> { Role r = new Role(); r.setName(name); r.setDescription("Local test role"); r.setOrganizationId(org.getId()); r.setSystemRole(true); return roles.save(r); });
             for (String code : grantCodes) {
                 Permission permission = permissions.findByPermissionCode(code).orElseGet(() -> {
