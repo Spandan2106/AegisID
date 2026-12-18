@@ -205,7 +205,6 @@ export function LoginPage({ onBack, onPublicVerify }: LoginPageProps) {
                   </button>
                 ))}
               </div>
-              {!localTestPassword && <p className="mt-2 text-xs text-amber-600">Set VITE_LOCAL_TEST_PASSWORD in .env.local to enable password fill.</p>}
               <p className="mt-2 text-xs text-slate-500">Select a role to fill its database username, then enter that account’s password.</p>
             </div>
           )}
