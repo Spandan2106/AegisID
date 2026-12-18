@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-        Organization org = organizations.findByOrganizationCode("AEGIS-LOCAL")
                 .orElseGet(() -> { Organization x = new Organization(); x.setOrganizationCode("AEGIS-LOCAL"); x.setName("AegisID Local Test Organization"); return organizations.save(x); });
 
         Map<String, List<String>> roleGrants = Map.of(
