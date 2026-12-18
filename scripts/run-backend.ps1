@@ -9,6 +9,7 @@ if (Test-Path -LiteralPath $EnvFile) {
       $value = $Matches[2].Trim()
       if ($value.Length -ge 2 -and (($value[0] -eq '"' -and $value[$value.Length-1] -eq '"') -or ($value[0] -eq "'" -and $value[$value.Length - 1] -eq "'"))) {
         $value = $value.Substring(1, $value.Length - 2)
+      }
 Set-Location (Join-Path $Root 'backend\backend')
 & .\mvnw.cmd spring-boot:run
 exit $LASTEXITCODE
