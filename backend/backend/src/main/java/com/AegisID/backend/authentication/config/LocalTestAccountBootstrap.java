@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-    @Value("${LOCAL_TEST_RESET_PASSWORDS:false}") private boolean resetPasswords;
 
     public LocalTestAccountBootstrap(OrganizationRepository organizations, UserRepository users,
             RoleRepository roles, PermissionRepository permissions, RolePermissionRepository rolePermissions,
