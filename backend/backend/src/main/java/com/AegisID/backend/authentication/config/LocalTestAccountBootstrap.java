@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-                    Permission p = new Permission(); p.setPermissionCode(code); p.setName(code.replace('_',' ')); p.setModule(code.substring(0, code.indexOf('_'))); return permissions.save(p);
                 });
                 if (!rolePermissions.existsByRoleIdAndPermissionId(role.getId(), permission.getId())) {
                     RolePermission link = new RolePermission(); link.setRoleId(role.getId()); link.setPermissionId(permission.getId()); rolePermissions.save(link);
