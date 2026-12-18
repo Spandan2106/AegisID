@@ -19,7 +19,6 @@ const LOCAL_TEST_USERS = [
   { username: "local_platform_admin", label: "Platform Admin" },
   { username: "local_institution_admin", label: "Institution Admin" },
   { username: "local_issuer_reviewer", label: "Issuer / Reviewer" },
-  { username: "local_document_owner", label: "Document Owner" },
   { username: "superadmin", label: "Platform Admin" },
   { username: "admin", label: "Institution Admin" },
   { username: "issuer", label: "Issuer / Reviewer" },
