@@ -825,6 +825,7 @@ async function startServer() {
       return res.status(404).json({ success: false, error: "NOT_FOUND", message: `${type} record not found for verification` });
     }
     
+    const verificationStatus = "verificationStatus" in record ? record.verificationStatus : undefined;
     const identityStatus = "identityStatus" in record ? record.identityStatus : undefined;
     const isValid = status === "ACTIVE" || verificationStatus === "VERIFIED";
     
