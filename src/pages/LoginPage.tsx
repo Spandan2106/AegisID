@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 
 const LOCAL_TEST_USERS = [
-  { username: "local_platform_admin", label: "Platform Admin" },
   { username: "superadmin", label: "Platform Admin" },
   { username: "admin", label: "Institution Admin" },
   { username: "issuer", label: "Issuer / Reviewer" },
