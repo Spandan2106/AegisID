@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-        });
         log.info("Local test account bootstrap completed. Passwords were not changed or logged.");
     }
 
