@@ -17,7 +17,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
     private static final Logger log = LoggerFactory.getLogger(LocalTestAccountBootstrap.class);
-        this.organizations = organizations; this.users = users; this.roles = roles;
         this.permissions = permissions; this.rolePermissions = rolePermissions;
         this.userRoles = userRoles; this.encoder = encoder;
     }
