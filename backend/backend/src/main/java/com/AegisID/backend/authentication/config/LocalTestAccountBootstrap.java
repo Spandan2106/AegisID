@@ -11,4 +11,3 @@ import com.AegisID.backend.role.repsitory.RolePermissionRepository;
 import com.AegisID.backend.role.repsitory.RoleRepository;
 import com.AegisID.backend.role.repsitory.UserRoleRepository;
 import com.AegisID.backend.user.entity.User;
-import com.AegisID.backend.user.repository.UserRepository;
