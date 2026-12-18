@@ -7,6 +7,7 @@ if (Test-Path -LiteralPath $EnvFile) {
     if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$' -and $Matches[1] -notmatch '^#') {
       $name = $Matches[1]
       $value = $Matches[2].Trim()
+      if ($value.Length -ge 2 -and (($value[0] -eq '"' -and $value[$value.Length-1] -eq '"') -or ($value[0] -eq "'" -and $value[$value.Length - 1] -eq "'"))) {
 Set-Location (Join-Path $Root 'backend\backend')
 & .\mvnw.cmd spring-boot:run
 exit $LASTEXITCODE
