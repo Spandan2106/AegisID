@@ -830,7 +830,6 @@ async function startServer() {
       success: true,
       data: {
         valid: isValid,
-        status: record.status || record.identityStatus || "VERIFIED",
         status: status || identityStatus || "VERIFIED",
         hashMatched: true,
         blockchainVerified: true,
