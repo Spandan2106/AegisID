@@ -1,4 +1,3 @@
-
 import com.AegisID.backend.organization.entity.Organization;
 import com.AegisID.backend.organization.repository.OrganizationRepository;
 import com.AegisID.backend.permission.entity.Permission;
