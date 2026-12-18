@@ -1,4 +1,3 @@
-package com.AegisID.backend.authentication.config;
 
 import com.AegisID.backend.organization.entity.Organization;
 import com.AegisID.backend.organization.repository.OrganizationRepository;
