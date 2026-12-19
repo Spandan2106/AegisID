@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@RestController
     @Value("${ai.gemini.api-key:}")
     private String apiKey;
 
