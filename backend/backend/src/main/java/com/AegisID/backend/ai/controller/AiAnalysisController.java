@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
+@RequestMapping("/api/ai")
     @Value("${ai.gemini.api-key:}")
     private String apiKey;
 
