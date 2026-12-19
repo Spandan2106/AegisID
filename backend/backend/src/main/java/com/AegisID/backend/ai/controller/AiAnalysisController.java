@@ -21,6 +21,8 @@ public class AiAnalysisController {
     @Value("${ai.gemini.api-key:}")
     private String apiKey;
 
+        }
+
         Map<String, Object> requestBody = Map.of(
                 "contents", new Object[]{
                         Map.of("parts", new Object[]{Map.of("text",
