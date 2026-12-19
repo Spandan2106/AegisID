@@ -1,3 +1,4 @@
+package com.AegisID.backend.ai.controller;
     @Value("${ai.gemini.api-key:}")
                 });
         String json = objectMapper.writeValueAsString(requestBody);
