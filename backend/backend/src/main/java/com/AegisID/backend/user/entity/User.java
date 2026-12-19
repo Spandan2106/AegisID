@@ -53,6 +53,9 @@ public class User {
     )
     private String webauthnUserHandle;
 
+    @Transient
+    private String role;
+
     public User() {
     }
 
@@ -134,6 +137,10 @@ public class User {
         return webauthnUserHandle;
     }
 
+    public String getRole() {
+        return role;
+    }
+
     // =========================
     // SETTERS
     // =========================
@@ -184,5 +191,9 @@ public class User {
 
     public void setWebauthnUserHandle(String webauthnUserHandle) {
         this.webauthnUserHandle = webauthnUserHandle;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }
