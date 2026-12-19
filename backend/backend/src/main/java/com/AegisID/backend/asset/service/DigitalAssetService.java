@@ -362,6 +362,7 @@ public class DigitalAssetService {
         }
     }
 
+    public DigitalAsset updateStatusByDatabaseId(Long id, String status) {
         DigitalAsset asset = assetRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Asset not found: " + id));
         asset.setStatus(status);
