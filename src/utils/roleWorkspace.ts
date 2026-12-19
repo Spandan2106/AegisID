@@ -200,6 +200,7 @@ export function buildVerificationRequests(params: {
       assetCode: asset.assetId || `AST-${asset.id}`,
       applicantId: Number(asset.userId),
       applicantName: owner?.fullName || `Account #${asset.userId}`,
+      applicantName: owner?.fullName || `Account #${ownerId}`,
       applicantEmail: owner?.email,
       applicantRole: owner?.role,
       documentTitle: asset.assetName || `Document #${asset.id}`,
