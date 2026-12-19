@@ -628,6 +628,7 @@ export function AssetsPage({
                           <StatusIndicator status={a.status || "REGISTERED"} />
                         </td>
                         <td className="px-4 py-3 font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                          User #{a.ownerId ?? a.userId}
                         </td>
                         <td
                           className="px-5 py-3 text-right whitespace-nowrap"
