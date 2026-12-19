@@ -1184,7 +1184,6 @@ export function AssetsPage({
                     <div className="px-4 py-2.5 flex items-center justify-between gap-4">
                       <span className="text-slate-500 dark:text-slate-400">Owner</span>
                       <span className="font-mono text-slate-900 dark:text-slate-100">
-                        User #{selectedAssetDetails.userId}
                         User #{selectedAssetDetails.ownerId ?? selectedAssetDetails.userId}
                       </span>
                     </div>
