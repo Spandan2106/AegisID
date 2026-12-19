@@ -141,7 +141,6 @@ export function buildVerificationRequests(params: {
   // 1. Derive verification requests for each submitted document (Digital Asset)
   assets.forEach((asset) => {
     const owner = userMap.get(Number(asset.userId));
-    const linkedIdentity = identityByUser.get(Number(asset.userId)) || null;
     const ownerId = Number(asset.ownerId ?? asset.userId);
     const owner = userMap.get(ownerId);
     const linkedIdentity = identityByUser.get(ownerId) || null;
