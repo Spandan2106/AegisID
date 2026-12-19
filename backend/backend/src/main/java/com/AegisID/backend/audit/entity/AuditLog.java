@@ -1,3 +1,4 @@
+    private LocalDateTime timestamp;
 
     @PrePersist
     protected void onCreate() {
