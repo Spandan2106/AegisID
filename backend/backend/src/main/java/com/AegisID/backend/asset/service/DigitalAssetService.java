@@ -362,6 +362,7 @@ public class DigitalAssetService {
         }
     }
 
+    }
 
     @Transactional
     public DigitalAsset updateStatusByDatabaseId(Long id, String status) {
