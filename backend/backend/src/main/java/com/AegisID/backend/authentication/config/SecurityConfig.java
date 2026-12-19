@@ -97,6 +97,7 @@ public class SecurityConfig {
                         )
                         .permitAll()
 
+                        // Public access application and institution lookup
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/applications"
