@@ -16,4 +16,3 @@ public interface VerifiableCredentialRepository
     Optional<VerifiableCredential> findByCredentialHash(
             String credentialHash);
 
-}
