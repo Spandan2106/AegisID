@@ -58,6 +58,7 @@ export function AdminUsersPage() {
       setUsers(Array.isArray(usersRes) ? usersRes : []);
       setOrgs(Array.isArray(orgsRes) ? orgsRes : []);
       setApplications(Array.isArray(appsRes) ? appsRes : []);
+        ["Applications", appsResult],
       ] as const;
       const messages = failures.flatMap(([label, result]) =>
         result.status === "rejected" ? [`${label}: ${result.reason?.message || "Unable to load"}`] : []
