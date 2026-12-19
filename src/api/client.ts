@@ -4,6 +4,7 @@ type ApiEnvelope<T> = { success?: boolean; data?: T; message?: string; error?: s
 
 async function request<T = any>(endpoint: string, options: RequestInit = {}, isFormData = false): Promise<T> {
   const token = localStorage.getItem("aegis_token");
+  const token = sessionStorage.getItem("aegis_token");
   const headers = new Headers(options.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (!isFormData && options.body !== undefined) headers.set("Content-Type", "application/json");
