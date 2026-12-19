@@ -50,7 +50,6 @@ export function AdminUsersPage() {
     setLoading(true);
     setError(null);
     try {
-      const [usersRes, orgsRes, appsRes] = await Promise.all([
         api.get("/users"),
         api.get("/organizations"),
         api.get("/applications"),
