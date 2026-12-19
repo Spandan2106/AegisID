@@ -1,3 +1,4 @@
+    public ResponseEntity<Map<String, Object>> approveApplication(@PathVariable Long id) {
         return ResponseEntity.ok(applicationService.approve(id));
     }
 
