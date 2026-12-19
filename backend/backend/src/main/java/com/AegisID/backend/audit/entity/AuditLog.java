@@ -1,3 +1,4 @@
+    private String ipAddress;
 
     @Column(nullable = false)
     private LocalDateTime timestamp;
