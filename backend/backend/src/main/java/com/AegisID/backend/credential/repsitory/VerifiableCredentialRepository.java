@@ -8,4 +8,3 @@ import java.util.Optional;
 
 public interface VerifiableCredentialRepository
         extends JpaRepository<VerifiableCredential, Long> {
-
