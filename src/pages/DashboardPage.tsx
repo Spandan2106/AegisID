@@ -81,6 +81,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         api.get("/credentials"),
         api.get("/assets"),
         api.get("/audit"),
+        api.get("/audit").catch(() => []),
       ]);
       setIdentities(Array.isArray(ids) ? ids : []);
       setCredentials(Array.isArray(creds) ? creds : []);
