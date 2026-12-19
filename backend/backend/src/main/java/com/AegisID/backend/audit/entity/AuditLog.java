@@ -1,3 +1,4 @@
+    @PrePersist
     protected void onCreate() {
         if (timestamp == null) timestamp = LocalDateTime.now();
     }
