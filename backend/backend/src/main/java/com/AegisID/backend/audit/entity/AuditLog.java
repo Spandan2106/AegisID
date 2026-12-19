@@ -1,3 +1,31 @@
+package com.AegisID.backend.audit.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "audit_logs")
+public class AuditLog {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(length = 100)
+    private String username;
+
+    @Column(nullable = false, length = 100)
+    private String action;
+
+    @Column(name = "entity_type", length = 100)
+    private String entityType;
+
+    @Column(name = "entity_id")
+    private Long entityId;
+
+    @Column(nullable = false, length = 20)
+    private String result;
+
+    @Column(name = "ip_address", length = 100)
     private String ipAddress;
 
     @Column(nullable = false)
