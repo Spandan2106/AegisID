@@ -97,6 +97,7 @@ public class SecurityConfig {
                         )
                         .permitAll()
 
+                        .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/organizations",
                                 "/api/organizations/**"
