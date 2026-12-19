@@ -408,6 +408,7 @@ public class BlockchainController {
 
         return ResponseEntity.ok(response);
     }
+    public ResponseEntity<List<com.AegisID.backend.blockchain.entity.BlockchainTransaction>>
     getTransactions() {
         return ResponseEntity.ok(transactionRepository.findAll());
     }
