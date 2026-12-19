@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
     @Value("${ai.gemini.api-key:}")
     private String apiKey;
 
