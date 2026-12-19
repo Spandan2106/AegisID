@@ -127,6 +127,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       credentials: userCredentials,
     });
   }, [userAssets, userIdentities, userCredentials]);
+  }, [user, userAssets, userIdentities, userCredentials]);
 
   const documentRequests = useMemo(
     () => userRequests.filter((r) => r.sourceType === "ASSET"),
