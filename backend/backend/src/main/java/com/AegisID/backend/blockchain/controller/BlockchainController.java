@@ -28,6 +28,7 @@ public class BlockchainController {
     public BlockchainController(
             BlockchainService blockchainService,
             BlockchainVerificationService blockchainVerificationService) {
+            BlockchainVerificationService blockchainVerificationService,
             BlockchainTransactionRepository transactionRepository) {
 
         this.blockchainService =
