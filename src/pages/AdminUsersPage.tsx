@@ -58,6 +58,7 @@ export function AdminUsersPage() {
       setUsers(Array.isArray(usersRes) ? usersRes : []);
       setOrgs(Array.isArray(orgsRes) ? orgsRes : []);
       setApplications(Array.isArray(appsRes) ? appsRes : []);
+      if (messages.length) setError(messages.join("; "));
       if (orgsRes && orgsRes.length > 0) {
         setForm((f) => ({ ...f, organizationId: orgsRes[0].id }));
       }
