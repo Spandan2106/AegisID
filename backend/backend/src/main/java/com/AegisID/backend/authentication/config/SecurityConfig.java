@@ -97,6 +97,7 @@ public class SecurityConfig {
                         )
                         .permitAll()
 
+                                HttpMethod.POST,
                                 "/api/applications"
                         )
                         .permitAll()
