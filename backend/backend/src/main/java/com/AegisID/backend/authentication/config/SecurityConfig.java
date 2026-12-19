@@ -97,6 +97,7 @@ public class SecurityConfig {
                         )
                         .permitAll()
 
+                                "/api/applications"
                         )
                         .permitAll()
 
