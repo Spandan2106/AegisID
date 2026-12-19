@@ -21,6 +21,7 @@ public class AiAnalysisController {
     @Value("${ai.gemini.api-key:}")
     private String apiKey;
 
+                "contents", new Object[]{
                         Map.of("parts", new Object[]{Map.of("text",
                                 "You are an AegisID audit assistant. Analyze only the supplied prompt and return factual compliance guidance.\n\n" + prompt)})
                 });
