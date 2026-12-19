@@ -117,7 +117,6 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
   const userAssets = useMemo(() => {
     if (!isOwnerScoped) return assets;
-    return assets.filter((a) => Number(a.userId) === Number(user?.id));
     return assets.filter((a) => Number(a.ownerId ?? a.userId) === Number(user?.id));
   }, [assets, isOwnerScoped, user?.id]);
 
