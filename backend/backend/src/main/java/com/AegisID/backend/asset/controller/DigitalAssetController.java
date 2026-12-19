@@ -205,3 +205,4 @@ public class DigitalAssetController {
         );
     }
 
+    @PutMapping("/{id}/activate")
