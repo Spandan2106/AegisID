@@ -1,3 +1,4 @@
+    public ResponseEntity<Application> submitApplication(@RequestBody Application application) {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationService.submit(application));
     }
 
