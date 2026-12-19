@@ -10,4 +10,3 @@ public interface VerifiableCredentialRepository
         extends JpaRepository<VerifiableCredential, Long> {
 
     List<VerifiableCredential> findByIdentityId(Long identityId);
-
