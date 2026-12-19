@@ -16,5 +16,4 @@ public interface VerifiableCredentialRepository
     Optional<VerifiableCredential> findByCredentialHash(
             String credentialHash);
 
-            VerifiableCredential.CredentialStatus status);
 }
