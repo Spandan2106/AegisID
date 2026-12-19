@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.net.http.HttpClient;
     @Value("${ai.gemini.api-key:}")
+    private String apiKey;
                 });
         String json = objectMapper.writeValueAsString(requestBody);
         URI uri = URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="
