@@ -1,4 +1,5 @@
     @Value("${ai.gemini.api-key:}")
+        HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() >= 400) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
