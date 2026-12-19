@@ -3,7 +3,6 @@ const API_BASE = import.meta.env.VITE_API_URL || "/api";
 type ApiEnvelope<T> = { success?: boolean; data?: T; message?: string; error?: string };
 
 async function request<T = any>(endpoint: string, options: RequestInit = {}, isFormData = false): Promise<T> {
-  const token = localStorage.getItem("aegis_token");
   const token = sessionStorage.getItem("aegis_token");
   const headers = new Headers(options.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
