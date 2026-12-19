@@ -1,3 +1,4 @@
+        return ResponseEntity.status(HttpStatus.CREATED).body(applicationService.submit(application));
     }
 
     @PostMapping("/{id}/approve")
