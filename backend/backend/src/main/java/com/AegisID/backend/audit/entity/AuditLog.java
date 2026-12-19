@@ -1,3 +1,4 @@
+
     @Column(nullable = false)
     private LocalDateTime timestamp;
 
