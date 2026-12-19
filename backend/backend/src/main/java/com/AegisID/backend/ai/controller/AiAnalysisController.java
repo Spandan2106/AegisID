@@ -1,4 +1,5 @@
     @Value("${ai.gemini.api-key:}")
+                + java.net.URLEncoder.encode(apiKey, java.nio.charset.StandardCharsets.UTF_8));
 
         HttpRequest request = HttpRequest.newBuilder(uri)
                 .header("Content-Type", "application/json")
