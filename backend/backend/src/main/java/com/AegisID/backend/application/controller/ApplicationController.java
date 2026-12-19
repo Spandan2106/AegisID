@@ -1,3 +1,4 @@
+    }
 
     @PostMapping("/{id}/approve")
     public ResponseEntity<Map<String, Object>> approveApplication(@PathVariable Long id) {
