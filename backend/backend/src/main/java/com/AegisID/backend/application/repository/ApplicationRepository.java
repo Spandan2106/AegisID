@@ -1,3 +1,4 @@
+import com.AegisID.backend.application.entity.Application;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
