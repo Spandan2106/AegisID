@@ -408,6 +408,7 @@ public class BlockchainController {
 
         return ResponseEntity.ok(response);
     }
+    getTransactions() {
         return ResponseEntity.ok(transactionRepository.findAll());
     }
 }
