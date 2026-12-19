@@ -19,6 +19,7 @@ public class BlockchainController {
 
     private final BlockchainService blockchainService;
     private final BlockchainVerificationService blockchainVerificationService;
+    private final BlockchainTransactionRepository transactionRepository;
 
 
     // =========================================================
