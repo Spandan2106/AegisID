@@ -1,3 +1,4 @@
+package com.AegisID.backend.notification.repository;
 
 import com.AegisID.backend.notification.entity.Notification;
 import org.springframework.data.jpa.repository.JpaRepository;
