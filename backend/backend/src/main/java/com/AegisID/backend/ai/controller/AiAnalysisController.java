@@ -2,6 +2,7 @@ package com.AegisID.backend.ai.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.HttpStatus;
     @Value("${ai.gemini.api-key:}")
                 });
         String json = objectMapper.writeValueAsString(requestBody);
