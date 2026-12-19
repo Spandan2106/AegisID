@@ -5,6 +5,7 @@ import com.AegisID.backend.asset.repsitory.DigitalAssetRepository;
 import com.AegisID.backend.blockchain.service.BlockchainVerificationService;
 import com.AegisID.backend.credential.entity.VerifiableCredential;
 import com.AegisID.backend.credential.repository.VerifiableCredentialRepository;
+import com.AegisID.backend.identity.entity.Identity;
             return ResponseEntity.ok(result);
         }
 
