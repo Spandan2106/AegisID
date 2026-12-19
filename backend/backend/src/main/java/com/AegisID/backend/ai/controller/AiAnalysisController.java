@@ -1,5 +1,6 @@
 package com.AegisID.backend.ai.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
     @Value("${ai.gemini.api-key:}")
                 });
         String json = objectMapper.writeValueAsString(requestBody);
