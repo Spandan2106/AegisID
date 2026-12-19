@@ -198,7 +198,6 @@ export function buildVerificationRequests(params: {
       sourceType: "ASSET",
       sourceId: Number(asset.id),
       assetCode: asset.assetId || `AST-${asset.id}`,
-      applicantId: Number(asset.userId),
       applicantId: ownerId,
       applicantName: owner?.fullName || `Account #${ownerId}`,
       applicantEmail: owner?.email,
