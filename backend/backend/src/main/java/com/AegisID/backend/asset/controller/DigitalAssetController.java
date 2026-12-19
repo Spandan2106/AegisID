@@ -207,6 +207,7 @@ public class DigitalAssetController {
 
     @PutMapping("/{id}/activate")
     public ResponseEntity<DigitalAsset> activate(@PathVariable Long id) {
+    public ResponseEntity<DigitalAsset> suspend(@PathVariable Long id) {
         return ResponseEntity.ok(assetService.updateStatusByDatabaseId(id, "SUSPENDED"));
     }
 
