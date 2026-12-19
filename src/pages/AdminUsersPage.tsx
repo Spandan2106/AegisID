@@ -58,6 +58,7 @@ export function AdminUsersPage() {
       setUsers(Array.isArray(usersRes) ? usersRes : []);
       setOrgs(Array.isArray(orgsRes) ? orgsRes : []);
       setApplications(Array.isArray(appsRes) ? appsRes : []);
+        ["Users", usersResult],
         ["Organizations", orgsResult],
         ["Applications", appsResult],
       ] as const;
