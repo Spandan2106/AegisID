@@ -34,6 +34,7 @@ public class BlockchainController {
 
         this.blockchainVerificationService =
                 blockchainVerificationService;
+        this.transactionRepository = transactionRepository;
     }
 
 
