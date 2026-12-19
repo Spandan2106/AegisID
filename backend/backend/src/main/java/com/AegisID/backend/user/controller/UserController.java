@@ -43,6 +43,7 @@ public class UserController {
         return ResponseEntity.ok(userService.updateUser(id, user));
     }
 
+    @PutMapping("/{id}/{action}")
     public ResponseEntity<User> changeUserStatus(
             @PathVariable Long id,
             @PathVariable String action
