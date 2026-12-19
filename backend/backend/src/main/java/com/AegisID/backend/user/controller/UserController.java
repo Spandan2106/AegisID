@@ -43,6 +43,7 @@ public class UserController {
         return ResponseEntity.ok(userService.updateUser(id, user));
     }
 
+        return ResponseEntity.ok(userService.changeStatus(id, action));
     }
 
     @DeleteMapping("/{id}")
