@@ -29,6 +29,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem("aegis_token"));
+  const [token, setToken] = useState<string | null>(
     sessionStorage.getItem("aegis_token")
   );
   const [roles, setRoles] = useState<string[]>([]);
