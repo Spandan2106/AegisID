@@ -11,4 +11,3 @@ public interface VerifiableCredentialRepository
 
     List<VerifiableCredential> findByIdentityId(Long identityId);
 
-    List<VerifiableCredential> findByIssuerId(Long issuerId);
