@@ -2,6 +2,7 @@ package com.AegisID.backend.verification.controller;
 
 import com.AegisID.backend.asset.entity.DigitalAsset;
 import com.AegisID.backend.asset.repsitory.DigitalAssetRepository;
+import com.AegisID.backend.blockchain.service.BlockchainVerificationService;
             return ResponseEntity.ok(result);
         }
 
