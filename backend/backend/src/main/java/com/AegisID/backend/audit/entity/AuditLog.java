@@ -1,3 +1,4 @@
+    public void setEntityId(Long entityId) { this.entityId = entityId; }
     public String getResult() { return result; }
     public void setResult(String result) { this.result = result; }
     public String getIpAddress() { return ipAddress; }
