@@ -207,3 +207,4 @@ public class DigitalAssetController {
 
     @PutMapping("/{id}/activate")
     public ResponseEntity<DigitalAsset> activate(@PathVariable Long id) {
+}
