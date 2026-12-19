@@ -362,6 +362,7 @@ public class DigitalAssetService {
         }
     }
 
+        asset.setStatus(status);
         return assetRepository.save(asset);
     }
 
