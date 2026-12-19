@@ -1,3 +1,4 @@
+        return ResponseEntity.ok(applicationService.approve(id));
     }
 
     @PostMapping("/{id}/reject")
