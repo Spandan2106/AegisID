@@ -362,6 +362,7 @@ public class DigitalAssetService {
         }
     }
 
+    }
 
 
     // ----------------------------------------
