@@ -142,6 +142,7 @@ export function buildVerificationRequests(params: {
   assets.forEach((asset) => {
     const owner = userMap.get(Number(asset.userId));
     const linkedIdentity = identityByUser.get(Number(asset.userId)) || null;
+    const ownerId = Number(asset.ownerId ?? asset.userId);
     const owner = userMap.get(ownerId);
     const linkedIdentity = identityByUser.get(ownerId) || null;
     const identityCreds = linkedIdentity ? credsByIdentity.get(Number(linkedIdentity.id)) || [] : [];
