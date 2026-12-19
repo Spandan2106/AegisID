@@ -1,3 +1,4 @@
+
 import java.util.Optional;
 
 public interface ApplicationRepository extends JpaRepository<Application, Long> {
