@@ -125,6 +125,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       assets: userAssets,
       identities: userIdentities,
       credentials: userCredentials,
+      users: user ? [user] : [],
     });
   }, [user, userAssets, userIdentities, userCredentials]);
 
