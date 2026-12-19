@@ -1,4 +1,5 @@
     @Value("${ai.gemini.api-key:}")
+        URI uri = URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="
                 + java.net.URLEncoder.encode(apiKey, java.nio.charset.StandardCharsets.UTF_8));
 
         HttpRequest request = HttpRequest.newBuilder(uri)
