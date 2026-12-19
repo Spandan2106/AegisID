@@ -17,6 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai")
+public class AiAnalysisController {
     @Value("${ai.gemini.api-key:}")
     private String apiKey;
 
