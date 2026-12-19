@@ -4,7 +4,6 @@ export function resolveWorkspaceRole(rawRole?: string | null): WorkspaceRole {
   const r = (rawRole || "").toUpperCase();
   if (r === "SUPER_ADMIN") return "PLATFORM_ADMIN";
   if (r === "ADMIN") return "INSTITUTION_ADMIN";
-  if (r === "ISSUER" || r === "VERIFIER") return "ISSUER";
   if (r === "SUPER_ADMIN" || r === "PLATFORM_ADMIN") return "PLATFORM_ADMIN";
   if (r === "ADMIN" || r === "INSTITUTION_ADMIN") return "INSTITUTION_ADMIN";
   if (r === "ISSUER" || r === "ISSUER_REVIEWER" || r === "VERIFIER" || r === "VERIFIER_AGENT") return "ISSUER";
