@@ -1,4 +1,5 @@
     @Value("${ai.gemini.api-key:}")
+                    "External AI service returned HTTP " + response.statusCode());
         }
 
         JsonNode root = objectMapper.readTree(response.body());
