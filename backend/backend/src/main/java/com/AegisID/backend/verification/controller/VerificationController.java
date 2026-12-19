@@ -8,6 +8,7 @@ import com.AegisID.backend.credential.repository.VerifiableCredentialRepository;
 import com.AegisID.backend.identity.entity.Identity;
 import com.AegisID.backend.identity.repository.IdentityRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
             return ResponseEntity.ok(result);
         }
 
