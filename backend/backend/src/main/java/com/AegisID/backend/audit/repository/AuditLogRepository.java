@@ -1,3 +1,4 @@
+package com.AegisID.backend.audit.repository;
 
 import com.AegisID.backend.audit.entity.AuditLog;
 import org.springframework.data.jpa.repository.JpaRepository;
