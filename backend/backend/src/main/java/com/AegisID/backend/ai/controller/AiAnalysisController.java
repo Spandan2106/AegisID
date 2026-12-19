@@ -21,6 +21,20 @@ public class AiAnalysisController {
     @Value("${ai.gemini.api-key:}")
     private String apiKey;
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @PostMapping("/analyze")
+    public ResponseEntity<Map<String, Object>> analyze(@RequestBody(required = false) Map<String, Object> body)
+            throws Exception {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "AI analysis is unavailable because GEMINI_API_KEY is not configured");
+        }
+
+        String prompt = body == null ? null : String.valueOf(body.getOrDefault("prompt", ""));
+        if (prompt == null || prompt.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Prompt is required");
         }
 
         Map<String, Object> requestBody = Map.of(
