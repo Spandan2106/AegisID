@@ -97,6 +97,7 @@ public class SecurityConfig {
                         )
                         .permitAll()
 
+                        .permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
