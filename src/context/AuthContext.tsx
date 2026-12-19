@@ -70,7 +70,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    localStorage.removeItem("aegis_token");
     sessionStorage.removeItem("aegis_token");
     setToken(null);
     setUser(null);
