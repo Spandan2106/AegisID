@@ -2,6 +2,7 @@ package com.AegisID.backend.blockchain.controller;
 
 import com.AegisID.backend.blockchain.service.BlockchainService;
 import com.AegisID.backend.blockchain.service.BlockchainVerificationService;
+import com.AegisID.backend.blockchain.repsitory.BlockchainTransactionRepository;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
