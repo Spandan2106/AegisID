@@ -158,6 +158,7 @@ export function buildVerificationRequests(params: {
     const relatedConflictIds = conflictingRecords.map((r) => r.assetId || `REQ-DOC-${r.id}`);
     const crossAccountConflict = conflictingRecords.some(
       (r) => Number(r.userId) !== Number(asset.userId)
+      (r) => Number(r.ownerId ?? r.userId) !== ownerId
     );
 
     const credentialStatus: DerivedVerificationRequest["credentialStatus"] = activeCred
