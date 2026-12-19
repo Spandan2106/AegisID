@@ -1,4 +1,5 @@
 package com.AegisID.backend.verification.controller;
+
             return ResponseEntity.ok(result);
         }
 
