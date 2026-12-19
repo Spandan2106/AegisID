@@ -1,3 +1,4 @@
+        if (timestamp == null) timestamp = LocalDateTime.now();
     }
 
     public Long getId() { return id; }
