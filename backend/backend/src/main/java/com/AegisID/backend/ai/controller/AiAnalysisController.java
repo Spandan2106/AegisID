@@ -1,4 +1,5 @@
     @Value("${ai.gemini.api-key:}")
+        if (response.statusCode() >= 400) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "External AI service returned HTTP " + response.statusCode());
