@@ -126,7 +126,6 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       identities: userIdentities,
       credentials: userCredentials,
     });
-  }, [userAssets, userIdentities, userCredentials]);
   }, [user, userAssets, userIdentities, userCredentials]);
 
   const documentRequests = useMemo(
