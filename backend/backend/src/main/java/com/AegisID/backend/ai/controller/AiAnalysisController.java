@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.http.HttpClient;
     @Value("${ai.gemini.api-key:}")
                 });
         String json = objectMapper.writeValueAsString(requestBody);
