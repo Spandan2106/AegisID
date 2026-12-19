@@ -5,6 +5,7 @@ import com.AegisID.backend.application.repository.ApplicationRepository;
 import com.AegisID.backend.role.entity.Role;
 import com.AegisID.backend.role.entity.UserRole;
 import com.AegisID.backend.role.repsitory.RoleRepository;
+import com.AegisID.backend.role.repsitory.UserRoleRepository;
         }
         return password.toString();
     }
