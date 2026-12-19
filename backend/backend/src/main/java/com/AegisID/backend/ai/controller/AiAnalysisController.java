@@ -1,4 +1,5 @@
     @Value("${ai.gemini.api-key:}")
+                    HttpStatus.BAD_GATEWAY,
                     "External AI service returned HTTP " + response.statusCode());
         }
 
