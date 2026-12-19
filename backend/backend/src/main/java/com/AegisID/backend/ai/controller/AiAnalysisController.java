@@ -1,4 +1,5 @@
     @Value("${ai.gemini.api-key:}")
+        HttpRequest request = HttpRequest.newBuilder(uri)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
