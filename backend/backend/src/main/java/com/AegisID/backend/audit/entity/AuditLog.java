@@ -1,3 +1,4 @@
+    public void setAction(String action) { this.action = action; }
     public String getEntityType() { return entityType; }
     public void setEntityType(String entityType) { this.entityType = entityType; }
     public Long getEntityId() { return entityId; }
