@@ -58,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api.post("/auth/login", { username, password });
     if (!res?.token || !res?.user) throw new Error("The login response did not include a valid user session.");
     localStorage.setItem("aegis_token", res.token);
+    sessionStorage.setItem("aegis_token", res.token);
     setToken(res.token);
     setUser(res.user);
     setRoles(res.roles || (res.user.role ? [res.user.role] : []));
