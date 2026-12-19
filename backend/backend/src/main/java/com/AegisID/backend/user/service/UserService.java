@@ -2,6 +2,10 @@ package com.AegisID.backend.user.service;
 
 import com.AegisID.backend.user.entity.User;
 import com.AegisID.backend.user.repository.UserRepository;
+import com.AegisID.backend.role.entity.Role;
+import com.AegisID.backend.role.entity.UserRole;
+import com.AegisID.backend.role.repsitory.RoleRepository;
+import com.AegisID.backend.role.repsitory.UserRoleRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,13 +16,19 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
+    private final UserRoleRepository userRoleRepository;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            RoleRepository roleRepository,
+            UserRoleRepository userRoleRepository) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.roleRepository = roleRepository;
+        this.userRoleRepository = userRoleRepository;
     }
 
     // =========================
@@ -26,8 +36,9 @@ public class UserService {
     // =========================
 
     public List<User> getAllUsers() {
-
-        return userRepository.findAll();
+        List<User> users = userRepository.findAll();
+        users.forEach(this::populatePrimaryRole);
+        return users;
     }
 
     // =========================
@@ -35,13 +46,14 @@ public class UserService {
     // =========================
 
     public User getUserById(Long id) {
-
-        return userRepository.findById(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "User not found with id: " + id
                         )
                 );
+        populatePrimaryRole(user);
+        return user;
     }
 
     // =========================
@@ -85,7 +97,10 @@ public class UserService {
             );
         }
 
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        assignRole(saved);
+        populatePrimaryRole(saved);
+        return saved;
     }
 
     // =========================
@@ -124,7 +139,66 @@ public class UserService {
             );
         }
 
-        return userRepository.save(existingUser);
+        User saved = userRepository.save(existingUser);
+        if (updatedUser.getRole() != null && !updatedUser.getRole().isBlank()) {
+            replacePrimaryRole(saved, updatedUser.getRole());
+        }
+        populatePrimaryRole(saved);
+        return saved;
+    }
+
+    public User changeStatus(Long id, String action) {
+        User user = getUserById(id);
+        String normalized = action == null ? "" : action.toLowerCase();
+        if ("suspend".equals(normalized)) {
+            user.setStatus("SUSPENDED");
+        } else if ("activate".equals(normalized) || "reactivate".equals(normalized)) {
+            user.setStatus("ACTIVE");
+        } else {
+            throw new IllegalArgumentException("Unsupported user action: " + action);
+        }
+        User saved = userRepository.save(user);
+        populatePrimaryRole(saved);
+        return saved;
+    }
+
+    private void populatePrimaryRole(User user) {
+        String roleName = userRoleRepository.findByUserIdAndStatus(user.getId(), UserRole.Status.ACTIVE)
+                .stream()
+                .map(UserRole::getRoleId)
+                .map(roleRepository::findById)
+                .filter(java.util.Optional::isPresent)
+                .map(java.util.Optional::get)
+                .filter(role -> role.getStatus() == Role.Status.ACTIVE)
+                .map(Role::getName)
+                .findFirst()
+                .orElse(null);
+        user.setRole(roleName);
+    }
+
+    private void assignRole(User user) {
+        if (user.getRole() == null || user.getRole().isBlank()) {
+            user.setRole("USER");
+        }
+        replacePrimaryRole(user, user.getRole());
+    }
+
+    private void replacePrimaryRole(User user, String roleName) {
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new IllegalArgumentException("Role not found: " + roleName));
+        userRoleRepository.findByUserIdAndStatus(user.getId(), UserRole.Status.ACTIVE)
+                .forEach(assignment -> {
+                    assignment.setStatus(UserRole.Status.REVOKED);
+                    assignment.setRevokedAt(java.time.LocalDateTime.now());
+                    userRoleRepository.save(assignment);
+                });
+        if (!userRoleRepository.existsByUserIdAndRoleIdAndStatus(
+                user.getId(), role.getId(), UserRole.Status.ACTIVE)) {
+            UserRole assignment = new UserRole();
+            assignment.setUserId(user.getId());
+            assignment.setRoleId(role.getId());
+            userRoleRepository.save(assignment);
+        }
     }
 
     // =========================
