@@ -55,6 +55,7 @@ export function AdminUsersPage() {
         api.get("/organizations"),
         api.get("/applications"),
       ]);
+      const appsRes = appsResult.status === "fulfilled" ? appsResult.value : [];
       setUsers(Array.isArray(usersRes) ? usersRes : []);
       setOrgs(Array.isArray(orgsRes) ? orgsRes : []);
       setApplications(Array.isArray(appsRes) ? appsRes : []);
