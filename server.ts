@@ -112,10 +112,8 @@
       return res.status(400).json({ success: false, error: "BAD_REQUEST", message: "Missing required fields" });
       departmentId: departmentId || 1,
       employeeCode: employeeCode || `EMP-00${db.users.length + 1}`,
-      status: "ACTIVE",
       role: role || "USER",
     db.users.push(newUser);
-    logAudit(username, "USER_REGISTER", "USER", String(newUser.id), "SUCCESS", req.ip);
     res.status(201).json({ success: true, data: newUser, message: "User registered successfully" });
   });
 
