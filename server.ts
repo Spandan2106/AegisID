@@ -50,9 +50,7 @@
     db.auditLogs.unshift({
       id: db.auditLogs.length + 1,
       username: username || "anonymous",
-      action,
       entityType,
-      entityId: String(entityId || ""),
       timestamp: new Date().toISOString(),
       result,
       ipAddress: ip || "127.0.0.1"
