@@ -50,9 +50,6 @@
     db.auditLogs.unshift({
     saveDb();
   // ==========================================
-  app.post("/api/auth/login", (req, res) => {
-    const user: any = db.users.find(u => u.username === username || u.email === username);
-    if (!user || (user.password && user.password !== password) || (!user.password && password !== "password")) {
       logAudit(username || "unknown", "LOGIN", "USER", "0", "FAILED", req.ip);
       return res.status(401).json({ success: false, error: "UNAUTHORIZED", message: "Invalid username or password" });
     }
