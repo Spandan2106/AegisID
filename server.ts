@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        blockNumber: 142851,
         timestamp: new Date().toISOString(),
         errorMessage: null
       }
