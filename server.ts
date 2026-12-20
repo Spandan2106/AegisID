@@ -198,6 +198,17 @@ async function startServer() {
         timestamp: new Date().toISOString(),
         result: "SUCCESS",
         ipAddress: "127.0.0.1"
+      },
+      {
+        id: 2,
+        username: "issuer",
+        action: "CREDENTIAL_CREATED",
+        entityType: "CREDENTIAL",
+        entityId: "1",
+        timestamp: new Date().toISOString(),
+        result: "SUCCESS",
+        ipAddress: "127.0.0.1"
+      }
     ]
   };
 
@@ -222,8 +233,27 @@ async function startServer() {
   // Helper middleware for logging audit
   function logAudit(username: string, action: string, entityType: string, entityId: string, result: string, ip?: string) {
     db.auditLogs.unshift({
+      id: db.auditLogs.length + 1,
+      username: username || "anonymous",
+      action,
+      entityType,
+      entityId: String(entityId || ""),
+      timestamp: new Date().toISOString(),
+      result,
+      ipAddress: ip || "127.0.0.1"
+    });
     saveDb();
+  }
+
   // ==========================================
+  // AUTHENTICATION APIs
+  // ==========================================
+  app.post("/api/auth/login", (req, res) => {
+    const { username, password } = req.body;
+    const user: any = db.users.find(u => u.username === username || u.email === username);
+    if (!user || (user.password && user.password !== password) || (!user.password && password !== "password")) {
+      logAudit(username || "unknown", "LOGIN", "USER", "0", "FAILED", req.ip);
+      return res.status(401).json({ success: false, error: "UNAUTHORIZED", message: "Invalid username or password" });
     }
     
     const token = "aegis_jwt_token_" + Buffer.from(user.username + ":" + Date.now()).toString("base64");
@@ -316,8 +346,17 @@ async function startServer() {
 
   // ==========================================
   // USERS APIs
+  // ==========================================
   app.get("/api/users", (req, res) => {
+    res.json({ success: true, data: db.users });
+  });
+
+  app.get("/api/users/:id", (req, res) => {
     const user = db.users.find(u => u.id === Number(req.params.id));
+    if (!user) return res.status(404).json({ success: false, error: "NOT_FOUND", message: "User not found" });
+    res.json({ success: true, data: user });
+  });
+
   app.post("/api/users", (req, res) => {
     const { username, email, fullName, role, organizationId, departmentId, employeeCode, password } = req.body;
     const newUser = {
