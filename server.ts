@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        createdAt: new Date().toISOString()
       }
     ],
     blockchainTransactions: [
