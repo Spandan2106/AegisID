@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        userId: 5,
         assetName: "Secure Enterprise IP Certificate #402",
         assetType: "IntellectualProperty",
         assetHash: "0xc3d4e5f6a1b27890123456789abcdef0123456789abcdef0123456789abcdef2",
