@@ -110,11 +110,6 @@
     const { username, email, password, fullName, organizationId, departmentId, employeeCode, role } = req.body;
     if (!username || !email || !fullName) {
       return res.status(400).json({ success: false, error: "BAD_REQUEST", message: "Missing required fields" });
-      departmentId: departmentId || 1,
-      employeeCode: employeeCode || `EMP-00${db.users.length + 1}`,
-      role: role || "USER",
-    db.users.push(newUser);
-
   // ==========================================
   // USERS APIs
   // ==========================================
