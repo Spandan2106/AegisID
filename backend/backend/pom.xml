@@ -96,6 +96,7 @@
             <scope>test</scope>
         </dependency>
 
+            <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
 
