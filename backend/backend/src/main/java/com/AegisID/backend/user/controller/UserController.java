@@ -1,6 +1,5 @@
 package com.AegisID.backend.user.controller;
 
-import com.AegisID.backend.user.service.UserService;
 import com.AegisID.backend.user.entity.User;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
