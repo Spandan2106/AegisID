@@ -2,6 +2,7 @@ package com.AegisID.backend.user.controller;
 
 import com.AegisID.backend.user.dto.InstitutionUserResponse;
 import com.AegisID.backend.user.entity.User;
+import com.AegisID.backend.user.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
