@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-      {
         id: 1,
         username: "superadmin",
         action: "LOGIN",
