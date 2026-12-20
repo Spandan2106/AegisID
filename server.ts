@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        entityType: "ASSET",
         entityId: "1",
         blockchainOperation: "ANCHOR_ASSET",
         status: "SUCCESS",
