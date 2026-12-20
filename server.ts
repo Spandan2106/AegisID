@@ -50,7 +50,6 @@
     db.auditLogs.unshift({
     saveDb();
   // ==========================================
-      return res.status(401).json({ success: false, error: "UNAUTHORIZED", message: "Invalid username or password" });
     }
     
     const token = "aegis_jwt_token_" + Buffer.from(user.username + ":" + Date.now()).toString("base64");
