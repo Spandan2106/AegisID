@@ -1,7 +1,6 @@
 package com.AegisID.backend.user.service;
 
 import com.AegisID.backend.user.entity.User;
-import com.AegisID.backend.user.repository.UserRepository;
 import com.AegisID.backend.role.entity.Role;
 import com.AegisID.backend.role.entity.UserRole;
 import com.AegisID.backend.role.repsitory.RoleRepository;
