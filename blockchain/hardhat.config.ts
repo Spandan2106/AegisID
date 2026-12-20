@@ -5,6 +5,7 @@ async function main() {
 
     solidity: {
         version: "0.8.24",
+    },
 
     networks: {
         localhost: {
