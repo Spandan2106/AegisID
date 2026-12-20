@@ -173,6 +173,7 @@ public class SecurityConfig {
                         // USER APIs
                         // =================================================
 
+                        .requestMatchers(
                         )
                         .hasAuthority("USER_READ_INSTITUTION")
 
