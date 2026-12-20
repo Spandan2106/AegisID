@@ -112,8 +112,6 @@
       return res.status(400).json({ success: false, error: "BAD_REQUEST", message: "Missing required fields" });
       departmentId: departmentId || 1,
       employeeCode: employeeCode || `EMP-00${db.users.length + 1}`,
-      username,
-      email,
       status: "ACTIVE",
       role: role || "USER",
       createdAt: new Date().toISOString(),
