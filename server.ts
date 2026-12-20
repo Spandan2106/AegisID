@@ -15,7 +15,6 @@ async function startServer() {
   // Initialize Gemini AI (server-side only)
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "dummy-key" });
 
-  // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
     ],
     credentials: [
