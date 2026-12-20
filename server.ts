@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        username: "superadmin",
         action: "LOGIN",
         entityType: "USER",
         entityId: "1",
