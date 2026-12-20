@@ -4,6 +4,7 @@ async function main() {
     const { ethers } = await network.connect();
 
     solidity: {
+        version: "0.8.24",
 
     networks: {
         localhost: {
