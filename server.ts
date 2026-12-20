@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        entityId: "1",
         blockchainOperation: "ANCHOR_ASSET",
         status: "SUCCESS",
         blockNumber: 142851,
