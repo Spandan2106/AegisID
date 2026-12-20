@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        transactionHash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
         entityType: "ASSET",
         entityId: "1",
         blockchainOperation: "ANCHOR_ASSET",
