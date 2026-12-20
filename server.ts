@@ -140,6 +140,7 @@ async function startServer() {
     credentials: [
       {
         id: 1,
+        identityId: 1,
         issuerId: 3,
         issuedAt: new Date().toISOString(),
         blockchainTxHash: "0x9876543210abcdef9876543210abcdef9876543210abcdef9876543210abcdef"
