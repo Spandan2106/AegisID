@@ -17,7 +17,6 @@
     assets: [
       {
         ipAddress: "127.0.0.1"
-        entityType: "CREDENTIAL",
         entityId: "1",
         timestamp: new Date().toISOString(),
         result: "SUCCESS",
