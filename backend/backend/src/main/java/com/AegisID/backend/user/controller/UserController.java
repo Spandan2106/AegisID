@@ -28,6 +28,7 @@ public class UserController {
     @GetMapping("/institution")
     public ResponseEntity<List<InstitutionUserResponse>> getInstitutionUsers(
             Authentication authentication) {
+
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         return ResponseEntity.ok(userService.getUserById(id));
