@@ -17,6 +17,125 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
+
+  let db = {
+    users: [
+      {
+        id: 1,
+        organizationId: 1,
+        departmentId: 1,
+        employeeCode: "EMP-001",
+        username: "superadmin",
+        email: "superadmin@aegisid.io",
+        fullName: "Aegis Master Admin",
+        status: "ACTIVE",
+        role: "SUPER_ADMIN",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: 2,
+        organizationId: 1,
+        departmentId: 1,
+        employeeCode: "EMP-002",
+        username: "admin",
+        email: "admin@aegisid.io",
+        fullName: "System Admin",
+        status: "ACTIVE",
+        role: "ADMIN",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: 3,
+        organizationId: 2,
+        departmentId: 2,
+        employeeCode: "EMP-003",
+        username: "issuer",
+        email: "issuer@gov.auth",
+        fullName: "Credential Issuer Officer",
+        status: "ACTIVE",
+        role: "ISSUER",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: 4,
+        organizationId: 3,
+        departmentId: 3,
+        employeeCode: "EMP-004",
+        username: "verifier",
+        email: "verifier@verify.org",
+        fullName: "Security Verifier Agent",
+        status: "ACTIVE",
+        role: "VERIFIER",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: 5,
+        organizationId: 4,
+        departmentId: 4,
+        employeeCode: "EMP-005",
+        username: "johndoe",
+        email: "john.doe@techcorp.com",
+        fullName: "John Doe",
+        status: "ACTIVE",
+        role: "USER",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
+    ],
+    applications: [
+      { id: 1, fullName: "Alice Smith", email: "alice@techcorp.com", username: "alicesmith", organizationId: 4, notes: "Requesting access to digital asset management.", status: "PENDING", createdAt: new Date().toISOString() }
+    ],
+    notifications: [] as any[],
+    organizations: [
+      { id: 1, name: "Aegis Global Foundation", code: "AEGIS", country: "Switzerland", status: "ACTIVE" },
+      { id: 2, name: "National Identity Authority", code: "NIA", country: "United States", status: "ACTIVE" },
+      { id: 3, name: "Global Security Agency", code: "GSA", country: "United Kingdom", status: "ACTIVE" },
+      { id: 4, name: "TechCorp Global Ltd", code: "TECH", country: "Singapore", status: "ACTIVE" }
+    ],
+    departments: [
+      { id: 1, organizationId: 1, name: "Core Architecture", code: "CORE" },
+      { id: 2, organizationId: 2, name: "Credential Issuance Bureau", code: "CIB" },
+      { id: 3, organizationId: 3, name: "Verification & Compliance", code: "VC" },
+      { id: 4, organizationId: 4, name: "Engineering & IT", code: "ENG" }
+    ],
+    roles: [
+      { id: 1, name: "SUPER_ADMIN", description: "Full system access & administration" },
+      { id: 2, name: "ADMIN", description: "Management of users, orgs, and policies" },
+      { id: 3, name: "ISSUER", description: "Issue and revoke verifiable credentials" },
+      { id: 4, name: "VERIFIER", description: "Perform cryptographic & blockchain verification" },
+      { id: 5, name: "USER", description: "Standard user identity & digital asset holder" }
+    ],
+    permissions: [
+      { id: 1, name: "USER_READ" }, { id: 2, name: "USER_CREATE" }, { id: 3, name: "USER_UPDATE" }, { id: 4, name: "USER_DELETE" },
+      { id: 5, name: "ROLE_READ" }, { id: 6, name: "ROLE_CREATE" }, { id: 7, name: "ROLE_UPDATE" }, { id: 8, name: "ROLE_DELETE" },
+      { id: 9, name: "PERMISSION_READ" },
+      { id: 10, name: "IDENTITY_READ" }, { id: 11, name: "IDENTITY_CREATE" }, { id: 12, name: "IDENTITY_VERIFY" }, { id: 13, name: "IDENTITY_SUSPEND" }, { id: 14, name: "IDENTITY_REVOKED" },
+      { id: 15, name: "CREDENTIAL_READ" }, { id: 16, name: "CREDENTIAL_CREATE" }, { id: 17, name: "CREDENTIAL_VERIFY" }, { id: 18, name: "CREDENTIAL_REVOKE" },
+      { id: 19, name: "ASSET_READ" }, { id: 20, name: "ASSET_CREATE" }, { id: 21, name: "ASSET_UPDATE" }, { id: 22, name: "ASSET_DELETE" },
+      { id: 23, name: "BLOCKCHAIN_READ" }, { id: 24, name: "BLOCKCHAIN_WRITE" },
+      { id: 25, name: "AUDIT_READ" }
+    ],
+    rolePermissions: [
+      { roleId: 1, permissionId: 1 }, { roleId: 1, permissionId: 2 }, { roleId: 1, permissionId: 3 }, { roleId: 1, permissionId: 4 },
+      { roleId: 1, permissionId: 11 }, { roleId: 1, permissionId: 12 }, { roleId: 1, permissionId: 16 }, { roleId: 1, permissionId: 18 },
+      { roleId: 1, permissionId: 20 }, { roleId: 1, permissionId: 24 }, { roleId: 1, permissionId: 25 }
+    ],
+    identities: [
+      {
+        id: 1,
+        userId: 5,
+        did: "did:aegis:techcorp:5f8d9b1a2c3e4f6",
+        walletAddress: "0x71C359918E7E91c667104b90C5b0C627c54143a5",
+        verificationStatus: "VERIFIED",
+        identityStatus: "ACTIVE",
+        identityHash: "0xa1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
     ],
     credentials: [
       {
