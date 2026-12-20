@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-      },
       {
         id: 2,
         transactionHash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
