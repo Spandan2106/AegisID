@@ -207,6 +207,7 @@ public class UserService {
         user.setRole(roleName);
     }
 
+        return new InstitutionUserResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
