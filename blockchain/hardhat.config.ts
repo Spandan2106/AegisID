@@ -9,5 +9,6 @@ async function main() {
     );
 
     networks: {
+        },
     },
 });
