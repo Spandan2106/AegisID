@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-      {
         id: 1,
         transactionHash: "0x9876543210abcdef9876543210abcdef9876543210abcdef9876543210abcdef",
         entityType: "CREDENTIAL",
