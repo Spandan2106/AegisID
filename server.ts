@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        timestamp: new Date().toISOString(),
         errorMessage: null
       }
     ],
