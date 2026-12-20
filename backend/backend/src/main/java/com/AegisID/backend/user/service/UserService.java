@@ -207,6 +207,7 @@ public class UserService {
         user.setRole(roleName);
     }
 
+    }
 
     private void assignRole(User user) {
         if (user.getRole() == null || user.getRole().isBlank()) {
