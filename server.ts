@@ -50,9 +50,7 @@
     db.auditLogs.unshift({
       id: db.auditLogs.length + 1,
       username: username || "anonymous",
-      entityType,
       result,
-      ipAddress: ip || "127.0.0.1"
     });
     saveDb();
   }
