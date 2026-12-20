@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-    ],
     blockchainTransactions: [
       {
         id: 1,
