@@ -17,7 +17,6 @@
     assets: [
       {
         ipAddress: "127.0.0.1"
-        result: "SUCCESS",
         ipAddress: "127.0.0.1"
       }
     ]
