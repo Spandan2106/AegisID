@@ -1,3 +1,4 @@
+import fs from "fs";
 
 async function startServer() {
   const app = express();
