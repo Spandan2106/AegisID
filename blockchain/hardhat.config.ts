@@ -1,4 +1,3 @@
-import { network } from "hardhat";
 
 export default defineConfig({
     plugins: [hardhatEthers],
