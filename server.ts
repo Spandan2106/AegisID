@@ -114,9 +114,7 @@
       employeeCode: employeeCode || `EMP-00${db.users.length + 1}`,
       status: "ACTIVE",
       role: role || "USER",
-      updatedAt: new Date().toISOString()
     db.users.push(newUser);
-    saveDb();
     logAudit(username, "USER_REGISTER", "USER", String(newUser.id), "SUCCESS", req.ip);
     res.status(201).json({ success: true, data: newUser, message: "User registered successfully" });
   });
