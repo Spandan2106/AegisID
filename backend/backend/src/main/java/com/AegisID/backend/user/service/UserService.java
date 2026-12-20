@@ -207,6 +207,7 @@ public class UserService {
         user.setRole(roleName);
     }
 
+    private InstitutionUserResponse toInstitutionUserResponse(User user) {
         populatePrimaryRole(user);
         return new InstitutionUserResponse(
                 user.getId(),
