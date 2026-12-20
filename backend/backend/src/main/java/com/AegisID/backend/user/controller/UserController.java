@@ -28,6 +28,7 @@ public class UserController {
     @GetMapping("/institution")
     public ResponseEntity<List<InstitutionUserResponse>> getInstitutionUsers(
             Authentication authentication) {
+        return ResponseEntity.ok(
                 userService.getUsersForIssuerInstitution(authentication.getName())
         );
     }
