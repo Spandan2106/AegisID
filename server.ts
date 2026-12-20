@@ -114,7 +114,6 @@
   // USERS APIs
   app.get("/api/users", (req, res) => {
     const user = db.users.find(u => u.id === Number(req.params.id));
-
   app.post("/api/users", (req, res) => {
     const { username, email, fullName, role, organizationId, departmentId, employeeCode, password } = req.body;
     const newUser = {
