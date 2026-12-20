@@ -288,6 +288,29 @@ async function startServer() {
     const { username, email, password, fullName, organizationId, departmentId, employeeCode, role } = req.body;
     if (!username || !email || !fullName) {
       return res.status(400).json({ success: false, error: "BAD_REQUEST", message: "Missing required fields" });
+    }
+    if (db.users.some(u => u.username === username || u.email === email)) {
+      return res.status(409).json({ success: false, error: "CONFLICT", message: "Username or email already exists" });
+    }
+    const newUser = {
+      id: db.users.length + 1,
+      organizationId: organizationId || 1,
+      departmentId: departmentId || 1,
+      employeeCode: employeeCode || `EMP-00${db.users.length + 1}`,
+      username,
+      email,
+      fullName,
+      status: "ACTIVE",
+      role: role || "USER",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    db.users.push(newUser);
+    saveDb();
+    logAudit(username, "USER_REGISTER", "USER", String(newUser.id), "SUCCESS", req.ip);
+    res.status(201).json({ success: true, data: newUser, message: "User registered successfully" });
+  });
+
   // ==========================================
   // USERS APIs
   app.get("/api/users", (req, res) => {
