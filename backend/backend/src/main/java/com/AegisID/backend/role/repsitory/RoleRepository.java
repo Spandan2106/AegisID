@@ -10,6 +10,7 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
     Optional<Role> findByName(String name);
 
+
     List<Role> findByOrganizationId(Long organizationId);
 
     List<Role> findByStatus(Role.Status status);
