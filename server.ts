@@ -9,13 +9,8 @@
     credentials: [
       {
         id: 1,
-        identityId: 1,
         issuerId: 3,
-        credentialType: "DigitalPassportCredential",
-        credentialHash: "0xb2c3d4e5f6a17890123456789abcdef0123456789abcdef0123456789abcdef1",
-        status: "ACTIVE",
         issuedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString(),
         blockchainTxHash: "0x9876543210abcdef9876543210abcdef9876543210abcdef9876543210abcdef"
       }
     ],
