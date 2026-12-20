@@ -17,7 +17,6 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
-      { id: 4, organizationId: 4, name: "Engineering & IT", code: "ENG" }
     ],
     roles: [
       { id: 1, name: "SUPER_ADMIN", description: "Full system access & administration" },
