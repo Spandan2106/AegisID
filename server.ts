@@ -147,6 +147,51 @@ async function startServer() {
     ],
     assets: [
       {
+        id: 1,
+        assetId: "AST-2026-F981CBA2",
+        userId: 5,
+        assetName: "Secure Enterprise IP Certificate #402",
+        assetType: "IntellectualProperty",
+        assetHash: "0xc3d4e5f6a1b27890123456789abcdef0123456789abcdef0123456789abcdef2",
+        ownerAddress: "0x71C359918E7E91c667104b90C5b0C627c54143a5",
+        status: "ACTIVE",
+        blockchainTxHash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+        createdAt: new Date().toISOString()
+      }
+    ],
+    blockchainTransactions: [
+      {
+        id: 1,
+        transactionHash: "0x9876543210abcdef9876543210abcdef9876543210abcdef9876543210abcdef",
+        entityType: "CREDENTIAL",
+        entityId: "1",
+        blockchainOperation: "ANCHOR_CREDENTIAL",
+        status: "SUCCESS",
+        blockNumber: 142850,
+        timestamp: new Date().toISOString(),
+        errorMessage: null
+      },
+      {
+        id: 2,
+        transactionHash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+        entityType: "ASSET",
+        entityId: "1",
+        blockchainOperation: "ANCHOR_ASSET",
+        status: "SUCCESS",
+        blockNumber: 142851,
+        timestamp: new Date().toISOString(),
+        errorMessage: null
+      }
+    ],
+    auditLogs: [
+      {
+        id: 1,
+        username: "superadmin",
+        action: "LOGIN",
+        entityType: "USER",
+        entityId: "1",
+        timestamp: new Date().toISOString(),
+        result: "SUCCESS",
         ipAddress: "127.0.0.1"
     ]
   };
