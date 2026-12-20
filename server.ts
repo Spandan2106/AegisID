@@ -51,7 +51,6 @@
       id: db.auditLogs.length + 1,
       username: username || "anonymous",
       entityType,
-      timestamp: new Date().toISOString(),
       result,
       ipAddress: ip || "127.0.0.1"
     });
