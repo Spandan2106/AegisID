@@ -45,6 +45,33 @@ public class UserService {
         return users;
     }
 
+    public List<InstitutionUserResponse> getUsersForIssuerInstitution(String username) {
+        User issuer = userRepository.findByUsername(username)
+                .orElseThrow(() -> new AccessDeniedException("No active issuer assignment"));
+
+        List<Long> institutionIds = userRoleRepository
+                .findByUserIdAndStatus(issuer.getId(), UserRole.Status.ACTIVE)
+                .stream()
+                .map(UserRole::getRoleId)
+                .map(roleRepository::findById)
+                .flatMap(Optional::stream)
+                .filter(role -> role.getStatus() == Role.Status.ACTIVE)
+                .filter(role -> "ISSUER_REVIEWER".equals(role.getName()))
+                .map(Role::getOrganizationId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+        if (institutionIds.size() != 1) {
+            throw new AccessDeniedException("A single active issuer institution is required");
+        }
+
+        return userRepository.findByOrganizationId(institutionIds.get(0))
+                .stream()
+                .map(this::toInstitutionUserResponse)
+                .toList();
+    }
+
     // =========================
     // GET USER BY ID
     // =========================
