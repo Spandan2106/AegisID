@@ -143,6 +143,7 @@ async function startServer() {
         identityId: 1,
         issuerId: 3,
         issuedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString(),
         blockchainTxHash: "0x9876543210abcdef9876543210abcdef9876543210abcdef9876543210abcdef"
       }
     ],
