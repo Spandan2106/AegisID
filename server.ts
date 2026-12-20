@@ -114,8 +114,6 @@
       employeeCode: employeeCode || `EMP-00${db.users.length + 1}`,
       role: role || "USER",
     db.users.push(newUser);
-    res.status(201).json({ success: true, data: newUser, message: "User registered successfully" });
-  });
 
   // ==========================================
   // USERS APIs
