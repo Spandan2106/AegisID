@@ -96,6 +96,7 @@
             <scope>test</scope>
         </dependency>
 
+        </dependency>
 
         <dependency>
             <groupId>org.web3j</groupId>
