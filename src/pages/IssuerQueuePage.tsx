@@ -53,6 +53,7 @@ export function IssuerQueuePage({ onOpenReview }: IssuerQueuePageProps) {
         api.get("/identities"),
         api.get("/credentials"),
         api.get("/users").catch(() => []),
+        api.get("/users/institution"),
       ]);
       setAssets(Array.isArray(a) ? a : []);
       setIdentities(Array.isArray(i) ? i : []);
