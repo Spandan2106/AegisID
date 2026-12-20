@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        timestamp: new Date().toISOString(),
         result: "SUCCESS",
         ipAddress: "127.0.0.1"
       },
