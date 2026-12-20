@@ -48,10 +48,6 @@
   // Helper middleware for logging audit
   function logAudit(username: string, action: string, entityType: string, entityId: string, result: string, ip?: string) {
     db.auditLogs.unshift({
-      id: db.auditLogs.length + 1,
-      username: username || "anonymous",
-      result,
-    });
     saveDb();
   }
 
