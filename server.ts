@@ -114,7 +114,6 @@
   // USERS APIs
   app.get("/api/users", (req, res) => {
     const user = db.users.find(u => u.id === Number(req.params.id));
-    if (!user) return res.status(404).json({ success: false, error: "NOT_FOUND", message: "User not found" });
     res.json({ success: true, data: user });
   });
 
