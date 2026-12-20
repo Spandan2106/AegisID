@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        blockchainOperation: "ANCHOR_CREDENTIAL",
         status: "SUCCESS",
         blockNumber: 142850,
         timestamp: new Date().toISOString(),
