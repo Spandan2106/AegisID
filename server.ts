@@ -114,7 +114,6 @@
   // USERS APIs
   app.get("/api/users", (req, res) => {
     const user = db.users.find(u => u.id === Number(req.params.id));
-    res.json({ success: true, data: user });
   });
 
   app.post("/api/users", (req, res) => {
