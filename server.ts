@@ -17,7 +17,6 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
-        id: 1,
         organizationId: 1,
         departmentId: 1,
         employeeCode: "EMP-001",
