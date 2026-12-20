@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        status: "ACTIVE",
         blockchainTxHash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
         createdAt: new Date().toISOString()
       }
