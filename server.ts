@@ -49,10 +49,6 @@
   function logAudit(username: string, action: string, entityType: string, entityId: string, result: string, ip?: string) {
     db.auditLogs.unshift({
     saveDb();
-  }
-
-  // ==========================================
-  // AUTHENTICATION APIs
   // ==========================================
   app.post("/api/auth/login", (req, res) => {
     const { username, password } = req.body;
