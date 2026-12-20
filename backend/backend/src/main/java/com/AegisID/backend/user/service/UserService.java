@@ -207,6 +207,7 @@ public class UserService {
         user.setRole(roleName);
     }
 
+                user.getRole()
         );
     }
 
