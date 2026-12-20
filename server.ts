@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        entityType: "CREDENTIAL",
         entityId: "1",
         blockchainOperation: "ANCHOR_CREDENTIAL",
         status: "SUCCESS",
