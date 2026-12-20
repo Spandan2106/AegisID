@@ -1,6 +1,7 @@
 import { network } from "hardhat";
 
 export default defineConfig({
+    plugins: [hardhatEthers],
 
     solidity: {
         version: "0.8.24",
