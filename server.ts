@@ -1,3 +1,4 @@
+import multer from "multer";
 const upload = multer({ storage: multer.memoryStorage() });
 import express from "express";
 import path from "path";
