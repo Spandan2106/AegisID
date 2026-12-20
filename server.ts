@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        entityId: "1",
         blockchainOperation: "ANCHOR_CREDENTIAL",
         status: "SUCCESS",
         blockNumber: 142850,
