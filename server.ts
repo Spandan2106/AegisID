@@ -17,7 +17,6 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
-        userId: 5,
         did: "did:aegis:techcorp:5f8d9b1a2c3e4f6",
         walletAddress: "0x71C359918E7E91c667104b90C5b0C627c54143a5",
         verificationStatus: "VERIFIED",
