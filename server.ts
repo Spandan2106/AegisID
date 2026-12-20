@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        blockchainOperation: "ANCHOR_ASSET",
         status: "SUCCESS",
         blockNumber: 142851,
         timestamp: new Date().toISOString(),
