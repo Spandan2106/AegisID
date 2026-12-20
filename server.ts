@@ -17,7 +17,6 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
-      { id: 23, name: "BLOCKCHAIN_READ" }, { id: 24, name: "BLOCKCHAIN_WRITE" },
       { id: 25, name: "AUDIT_READ" }
     ],
     rolePermissions: [
