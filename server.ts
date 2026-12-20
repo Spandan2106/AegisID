@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        action: "LOGIN",
         entityType: "USER",
         entityId: "1",
         timestamp: new Date().toISOString(),
