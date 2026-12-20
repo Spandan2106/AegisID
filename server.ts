@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        assetId: "AST-2026-F981CBA2",
         userId: 5,
         assetName: "Secure Enterprise IP Certificate #402",
         assetType: "IntellectualProperty",
