@@ -16,7 +16,6 @@
     ],
     assets: [
       {
-        errorMessage: null
         ipAddress: "127.0.0.1"
       },
       {
