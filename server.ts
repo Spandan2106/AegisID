@@ -17,7 +17,6 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
-        fullName: "Credential Issuer Officer",
         status: "ACTIVE",
         role: "ISSUER",
         createdAt: new Date().toISOString(),
