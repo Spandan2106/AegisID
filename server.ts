@@ -17,7 +17,6 @@
     assets: [
       {
         errorMessage: null
-        errorMessage: null
       }
     ],
     auditLogs: [
