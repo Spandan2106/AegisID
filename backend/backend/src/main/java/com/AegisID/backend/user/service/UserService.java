@@ -207,6 +207,8 @@ public class UserService {
         user.setRole(roleName);
     }
 
+                user.getId(),
+                user.getUsername(),
                 user.getEmail(),
                 user.getFullName(),
                 user.getRole()
