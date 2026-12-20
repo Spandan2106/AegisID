@@ -17,8 +17,6 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
-      { id: 3, name: "ISSUER", description: "Issue and revoke verifiable credentials" },
-      { id: 4, name: "VERIFIER", description: "Perform cryptographic & blockchain verification" },
       { id: 5, name: "USER", description: "Standard user identity & digital asset holder" }
     ],
     permissions: [
