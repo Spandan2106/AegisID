@@ -17,7 +17,6 @@ async function startServer() {
 
   // In-Memory Database with JSON Persistence
   const DB_FILE = path.join(process.cwd(), "aegis_db.json");
-      { id: 2, name: "National Identity Authority", code: "NIA", country: "United States", status: "ACTIVE" },
       { id: 3, name: "Global Security Agency", code: "GSA", country: "United Kingdom", status: "ACTIVE" },
       { id: 4, name: "TechCorp Global Ltd", code: "TECH", country: "Singapore", status: "ACTIVE" }
     ],
