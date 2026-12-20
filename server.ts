@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        status: "SUCCESS",
         blockNumber: 142850,
         timestamp: new Date().toISOString(),
         errorMessage: null
