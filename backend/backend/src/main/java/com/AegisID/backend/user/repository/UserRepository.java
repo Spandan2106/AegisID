@@ -13,6 +13,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByWebauthnUserHandle(String webauthnUserHandle);
 
+
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
