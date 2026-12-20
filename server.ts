@@ -50,7 +50,6 @@
     db.auditLogs.unshift({
     saveDb();
   // ==========================================
-      logAudit(username || "unknown", "LOGIN", "USER", "0", "FAILED", req.ip);
       return res.status(401).json({ success: false, error: "UNAUTHORIZED", message: "Invalid username or password" });
     }
     
