@@ -174,6 +174,7 @@ public class SecurityConfig {
                         // =================================================
 
                         )
+                        .hasAuthority("USER_READ_INSTITUTION")
 
 
                         .requestMatchers(
