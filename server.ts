@@ -1,14 +1,3 @@
-import multer from "multer";
-const upload = multer({ storage: multer.memoryStorage() });
-import express from "express";
-import path from "path";
-import { createServer as createViteServer } from "vite";
-import { GoogleGenAI } from "@google/genai";
-import fs from "fs";
-
-async function startServer() {
-  const app = express();
-  const PORT = Number(process.env.PORT || 3000);
 
   app.use(express.json());
 
