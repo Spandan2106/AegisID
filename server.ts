@@ -112,12 +112,7 @@
       return res.status(400).json({ success: false, error: "BAD_REQUEST", message: "Missing required fields" });
   // ==========================================
   // USERS APIs
-  // ==========================================
   app.get("/api/users", (req, res) => {
-    res.json({ success: true, data: db.users });
-  });
-
-  app.get("/api/users/:id", (req, res) => {
     const user = db.users.find(u => u.id === Number(req.params.id));
     if (!user) return res.status(404).json({ success: false, error: "NOT_FOUND", message: "User not found" });
     res.json({ success: true, data: user });
