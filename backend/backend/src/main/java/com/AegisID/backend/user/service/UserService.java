@@ -198,7 +198,6 @@ public class UserService {
                 .stream()
                 .map(UserRole::getRoleId)
                 .map(roleRepository::findById)
-                .filter(java.util.Optional::isPresent)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .filter(role -> role.getStatus() == Role.Status.ACTIVE)
