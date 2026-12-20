@@ -6,6 +6,7 @@ import com.AegisID.backend.role.entity.Role;
 import com.AegisID.backend.role.entity.UserRole;
 import com.AegisID.backend.role.repsitory.RoleRepository;
 import com.AegisID.backend.role.repsitory.UserRoleRepository;
+import com.AegisID.backend.user.dto.InstitutionUserResponse;
 import com.AegisID.backend.user.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
