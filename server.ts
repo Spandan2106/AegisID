@@ -16,7 +16,6 @@
     ],
     assets: [
       {
-        blockNumber: 142850,
         errorMessage: null
       },
       {
