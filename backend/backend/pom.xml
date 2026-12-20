@@ -96,6 +96,7 @@
             <scope>test</scope>
         </dependency>
 
+            <scope>test</scope>
         </dependency>
 
         <dependency>
