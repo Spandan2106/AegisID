@@ -17,7 +17,6 @@
     assets: [
       {
         ipAddress: "127.0.0.1"
-        id: 2,
         username: "issuer",
         action: "CREDENTIAL_CREATED",
         entityType: "CREDENTIAL",
