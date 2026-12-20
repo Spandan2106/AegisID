@@ -112,11 +112,6 @@
       return res.status(400).json({ success: false, error: "BAD_REQUEST", message: "Missing required fields" });
     }
     if (db.users.some(u => u.username === username || u.email === email)) {
-      return res.status(409).json({ success: false, error: "CONFLICT", message: "Username or email already exists" });
-    }
-    const newUser = {
-      id: db.users.length + 1,
-      organizationId: organizationId || 1,
       departmentId: departmentId || 1,
       employeeCode: employeeCode || `EMP-00${db.users.length + 1}`,
       username,
