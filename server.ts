@@ -17,7 +17,6 @@
     assets: [
       {
         id: 1,
-        ownerAddress: "0x71C359918E7E91c667104b90C5b0C627c54143a5",
         status: "ACTIVE",
         blockchainTxHash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
         createdAt: new Date().toISOString()
